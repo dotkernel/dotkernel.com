@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LightTest\Unit\Page\Handler;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\ServerRequest;
 use Light\Blog\Entity\Category;
 use Light\Blog\Entity\Post;
 use Light\Blog\Repository\CategoryRepository;
@@ -12,10 +13,13 @@ use Light\Blog\Repository\PostRepository;
 use Light\Page\Handler\GetPageViewHandler;
 use Light\Page\Service\PageServiceInterface;
 use LightTest\Unit\UnitTest;
+use Mezzio\Router\Route;
 use Mezzio\Router\RouteResult;
 use Mezzio\Template\TemplateRendererInterface;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use RuntimeException;
 
 use function file_put_contents;
 use function sys_get_temp_dir;
@@ -180,14 +184,38 @@ class GetPageViewHandlerTest extends UnitTest
     /**
      * @throws Exception
      */
+    public function testHandleThrowsWithoutRouteResult(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The page handler needs a matched route.');
+
+        $this->createHandler()->handle(new ServerRequest());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testHandleThrowsWhenRoutingFailed(): void
+    {
+        $request = (new ServerRequest())->withAttribute(RouteResult::class, RouteResult::fromRouteFailure(null));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The page handler needs a matched route.');
+
+        $this->createHandler()->handle($request);
+    }
+
+    /**
+     * @throws Exception
+     */
     private function createRequest(string $routeName, string $accept = ''): ServerRequestInterface
     {
-        $routeResult = $this->createStub(RouteResult::class);
-        $routeResult->method('getMatchedRouteName')->willReturn($routeName);
+        $route   = new Route('/' . $routeName, $this->createStub(MiddlewareInterface::class), ['GET'], $routeName);
+        $request = (new ServerRequest())->withAttribute(RouteResult::class, RouteResult::fromRoute($route));
 
-        $request = $this->createStub(ServerRequestInterface::class);
-        $request->method('getAttribute')->willReturn($routeResult);
-        $request->method('getHeaderLine')->willReturn($accept);
+        if ($accept !== '') {
+            $request = $request->withHeader('Accept', $accept);
+        }
 
         return $request;
     }
