@@ -100,6 +100,10 @@ class PostTagLoaderTest extends UnitTest
 
         $manager = $this->createEntityManager($repository);
         $manager->expects($this->once())->method('remove')->with($existingAdminLink);
+        $this->expectOutputString(
+            "UNCHANGED: A post - htaccess\n"
+            . "REMOVE: A post - admin\n"
+        );
         $manager->expects($this->once())->method('flush');
 
         $referenceRepository = $this->createReferenceRepository($manager);
@@ -136,6 +140,7 @@ class PostTagLoaderTest extends UnitTest
 
         $manager = $this->createEntityManager($repository);
         $manager->expects($this->never())->method('remove');
+        $this->expectOutputString("UNCHANGED: A post - htaccess\n");
 
         $referenceRepository = $this->createReferenceRepository($manager);
         $referenceRepository->addReference('post_1', $post);
