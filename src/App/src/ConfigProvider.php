@@ -11,6 +11,7 @@ use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
 use Dot\Cache\Adapter\ArrayAdapter;
 use Dot\Cache\Adapter\FilesystemAdapter;
 use Dot\DependencyInjection\Factory\AttributedServiceFactory;
+use Dot\Log\Factory\LoggerFactory;
 use Light\App\DBAL\Types\UuidType;
 use Light\App\Factory\EntityListenerResolverFactory;
 use Light\App\Factory\FeedGeneratorFactory;
@@ -139,6 +140,7 @@ class ConfigProvider
                 ],
             ],
             'factories'  => [
+                'dot-log.default_logger'              => LoggerFactory::class,
                 'doctrine.entity_manager.orm_default' => EntityManagerFactory::class,
                 EntityListenerResolver::class         => EntityListenerResolverFactory::class,
                 GetIndexViewHandler::class            => GetIndexViewHandlerFactory::class,

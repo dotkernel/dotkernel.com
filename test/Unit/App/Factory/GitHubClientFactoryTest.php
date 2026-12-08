@@ -89,8 +89,14 @@ class GitHubClientFactoryTest extends UnitTest
      */
     private function createContainer(mixed $config): ContainerInterface
     {
-        $container = $this->createMock(ContainerInterface::class);
-        $container->method('get')->with('config')->willReturn($config);
+        $container = $this->createStub(ContainerInterface::class);
+        $container->method('get')->willReturnCallback(
+            function (string $id) use ($config): mixed {
+                $this->assertSame('config', $id);
+
+                return $config;
+            }
+        );
 
         return $container;
     }
