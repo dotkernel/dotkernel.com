@@ -69,7 +69,10 @@
             "Light\\App\\": "src/App/src/",
             "Light\\Page\\": "src/Page/src/",
             "Light\\Blog\\": "src/Blog/src/"
-        }
+        },
+        "exclude-from-classmap": [
+            "src/App/src/Migration/"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
