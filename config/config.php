@@ -15,6 +15,7 @@ $cacheConfig = [
 // phpcs:disable SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName
 
 $aggregator = new ConfigAggregator([
+    \Laminas\Validator\ConfigProvider::class,
     // Include cache configuration
     new ArrayProvider($cacheConfig),
     \Laminas\Diactoros\ConfigProvider::class,

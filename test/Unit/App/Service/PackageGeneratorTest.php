@@ -797,12 +797,20 @@ class PackageGeneratorTest extends UnitTest
         ?string $markdownFile = null,
         string $baseUrl = '',
     ): PackageGenerator {
-        $client = $this->createMock(GitHubClientInterface::class);
+        $client = $this->createStub(GitHubClientInterface::class);
 
         $client
             ->method('getAllPages')
-            ->with(sprintf('/orgs/%s/repos?per_page=100&type=public', self::ORG))
-            ->willReturn($repositories);
+            ->willReturnCallback(
+                function (string $path) use ($repositories): array {
+                    $this->assertSame(
+                        sprintf('/orgs/%s/repos?per_page=100&type=public', self::ORG),
+                        $path
+                    );
+
+                    return $repositories;
+                }
+            );
 
         $client
             ->method('get')

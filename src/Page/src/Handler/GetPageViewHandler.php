@@ -15,6 +15,7 @@ use Mezzio\Template\TemplateRendererInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use RuntimeException;
 
 use function file_get_contents;
 use function str_contains;
@@ -31,7 +32,11 @@ class GetPageViewHandler implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $template = $request->getAttribute(RouteResult::class)->getMatchedRouteName();
+        $routeResult = $request->getAttribute(RouteResult::class);
+        $template    = $routeResult instanceof RouteResult ? $routeResult->getMatchedRouteName() : false;
+        if ($template === false || $template === '') {
+            throw new RuntimeException('The page handler needs a matched route. Route the request before dispatch.');
+        }
 
         if (str_contains($request->getHeaderLine('Accept'), 'text/markdown')) {
             $markdownFile = $this->pageService->resolveMarkdownFilePath($template);
