@@ -13,7 +13,6 @@ use Mezzio\Template\TemplateRendererInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Throwable;
 
 class GetTagResourceHandler implements RequestHandlerInterface
 {
@@ -27,7 +26,7 @@ class GetTagResourceHandler implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $tagSlug    = $request->getAttribute('slug');
+        $tagSlug    = (string) $request->getAttribute('slug', '');
         $categories = $this->categoryRepository->getCategories();
         $tag        = $this->tagRepository->getTagResource($tagSlug);
         if ($tag === null) {
@@ -40,18 +39,15 @@ class GetTagResourceHandler implements RequestHandlerInterface
             $params
         );
 
-        try {
-            $html = $this->template->render(
+        return new HtmlResponse(
+            $this->template->render(
                 'page::tag-resource',
                 [
                     'categories' => $categories,
                     'tag'        => $tag,
                     'data'       => $data,
                 ]
-            );
-            return new HtmlResponse($html);
-        } catch (Throwable $e) {
-            return $this->blogService->notFound($categories);
-        }
+            )
+        );
     }
 }

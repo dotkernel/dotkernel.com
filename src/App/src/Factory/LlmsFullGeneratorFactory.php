@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Factory;
 
+use Light\App\Helper\ConfigValue;
 use Light\App\Service\LlmsFullGenerator;
 use Light\Blog\Repository\PostRepository;
 use Psr\Container\ContainerInterface;
@@ -21,11 +22,11 @@ class LlmsFullGeneratorFactory
 
         return new LlmsFullGenerator(
             $postRepository,
-            $config['llms']['sourceDir'],
-            $config['llms']['outputFile'],
+            ConfigValue::requiredString($config, 'llms', 'sourceDir'),
+            ConfigValue::requiredString($config, 'llms', 'outputFile'),
             $config['application']['url'] ?? '',
             // Optional: a config predating the static-page markdown simply skips those sections.
-            $config['llms']['pagesDir'] ?? null,
+            ConfigValue::optionalString($config, 'llms', 'pagesDir'),
         );
     }
 }

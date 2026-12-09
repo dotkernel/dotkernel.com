@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Fixture;
 
-use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\AbstractFixture;
 use Doctrine\Persistence\ObjectManager;
 use Light\Blog\Entity\Category;
 use RuntimeException;
@@ -12,7 +12,7 @@ use RuntimeException;
 use function file_get_contents;
 use function json_decode;
 
-class CategoryLoader extends Fixture
+class CategoryLoader extends AbstractFixture
 {
     public function load(ObjectManager $manager): void
     {

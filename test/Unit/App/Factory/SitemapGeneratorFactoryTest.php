@@ -13,6 +13,7 @@ use LightTest\Unit\UnitTest;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
+use RuntimeException;
 
 class SitemapGeneratorFactoryTest extends UnitTest
 {
@@ -91,9 +92,22 @@ class SitemapGeneratorFactoryTest extends UnitTest
     }
 
     /**
-     * @param array<string, mixed> $config
+     * `realpath()` gives false for an output file that does not exist yet.
+     *
      * @throws Exception
      */
+    public function testInvokeNamesTheConfigKeyWhenThePathIsNotAString(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Config key "sitemap.path" must be a non-empty string.');
+
+        (new SitemapGeneratorFactory())($this->createContainer(['sitemap' => ['path' => false]]));
+    }
+
+        /**
+         * @param array<string, mixed> $config
+         * @throws Exception
+         */
     private function createContainer(array $config): ContainerInterface
     {
         $container = $this->createStub(ContainerInterface::class);

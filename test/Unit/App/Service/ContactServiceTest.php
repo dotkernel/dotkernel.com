@@ -53,8 +53,12 @@ class ContactServiceTest extends TestCase
      * @param array{site_key: string, secret_key: string, hostname: string} $turnstile
      * @param list<array<string, string>> $calls
      */
-    private function turnstileService(array $turnstile, ?string $response, array &$calls = []): ContactService
-    {
+    private function turnstileService(
+        array $turnstile,
+        ?string $response,
+        array &$calls = [],
+        ?LoggerInterface $logger = null,
+    ): ContactService {
         $responses  = [$response];
         $siteverify = function (array $data) use (&$responses, &$calls): ?string {
             $calls[] = $data;
@@ -64,7 +68,7 @@ class ContactServiceTest extends TestCase
 
         $mailService = $this->createStub(MailServiceInterface::class);
 
-        return new class ($mailService, $turnstile, $siteverify) extends ContactService {
+        return new class ($mailService, $turnstile, $siteverify, $logger ?? new NullLogger()) extends ContactService {
             /**
              * @param array{site_key: string, secret_key: string, hostname: string} $turnstile
              */
@@ -72,8 +76,9 @@ class ContactServiceTest extends TestCase
                 MailServiceInterface $mailService,
                 array $turnstile,
                 private readonly Closure $siteverifyFn,
+                LoggerInterface $logger,
             ) {
-                parent::__construct($mailService, new NullLogger(), $turnstile);
+                parent::__construct($mailService, $logger, $turnstile);
             }
 
             protected function siteverify(array $data): ?string
@@ -395,17 +400,32 @@ class ContactServiceTest extends TestCase
         $this->assertSame([], $calls);
     }
 
-    public function testTurnstileIsOffWithoutASecretKey(): void
+    /**
+     * @return iterable<string, array{array{site_key: string, secret_key: string, hostname: string}}>
+     */
+    public static function partialTurnstileProvider(): iterable
     {
+        yield 'only the site key' => [['site_key' => 'site-key', 'secret_key' => '', 'hostname' => '']];
+        yield 'only the secret key' => [['site_key' => '', 'secret_key' => 'secret-key', 'hostname' => '']];
+    }
+
+    /**
+     * A wrong config must not turn the captcha off without a sign.
+     *
+     * @param array{site_key: string, secret_key: string, hostname: string} $turnstile
+     */
+    #[DataProvider('partialTurnstileProvider')]
+    public function testTurnstileRejectsAndLogsWhenOnlyOneKeyIsSet(array $turnstile): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error')
+            ->with($this->stringContains('only one key'));
+
         $calls   = [];
-        $service = $this->turnstileService(
-            ['site_key' => 'site-key', 'secret_key' => '', 'hostname' => ''],
-            self::SITEVERIFY_SUCCESS,
-            $calls
-        );
+        $service = $this->turnstileService($turnstile, self::SITEVERIFY_SUCCESS, $calls, $logger);
 
         $this->assertSame('', $service->turnstileSiteKey());
-        $this->assertTrue($service->verifyTurnstile('', ''));
+        $this->assertFalse($service->verifyTurnstile('a-token', '203.0.113.5'));
         $this->assertSame([], $calls);
     }
 

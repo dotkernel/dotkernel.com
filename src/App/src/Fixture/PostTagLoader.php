@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Fixture;
 
-use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\AbstractFixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Light\Blog\Entity\Post;
@@ -16,7 +16,7 @@ use function file_get_contents;
 use function in_array;
 use function json_decode;
 
-class PostTagLoader extends Fixture implements DependentFixtureInterface
+class PostTagLoader extends AbstractFixture implements DependentFixtureInterface
 {
     public function __construct(
         private readonly string $jsonFile = __DIR__ . '/articles_cleaned.json',

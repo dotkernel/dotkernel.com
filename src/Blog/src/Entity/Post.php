@@ -40,7 +40,7 @@ class Post extends AbstractEntity
     )]
     private PostStatusEnum $status = PostStatusEnum::Draft;
 
-    #[ORM\ManyToOne(targetEntity: Category::class)]
+    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'posts')]
     #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'id', nullable: false)]
     private Category $category;
 
@@ -215,8 +215,14 @@ class Post extends AbstractEntity
             'isTwig'         => $this->isTwig,
             'openGraphImage' => $this->openGraphImage,
             'postDate'       => $this->postDate->format('Y-m-d H:i:s'),
-            'category'       => $this->category->getArrayCopy(),
-            'author'         => $this->author->getArrayCopy(),
+            // Only the documented keys: Category::getArrayCopy() of each post would
+            // load the whole category, and a copy of posts inside a category recursed.
+            'category' => [
+                'id'   => $this->category->getId()->toString(),
+                'name' => $this->category->getName(),
+                'slug' => $this->category->getSlug(),
+            ],
+            'author'   => $this->author->getArrayCopy(),
         ];
     }
 }

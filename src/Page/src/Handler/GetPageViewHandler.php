@@ -7,6 +7,7 @@ namespace Light\Page\Handler;
 use Fig\Http\Message\StatusCodeInterface;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\TextResponse;
+use Light\App\Helper\MarkdownNegotiation;
 use Light\Blog\Repository\CategoryRepository;
 use Light\Blog\Repository\PostRepository;
 use Light\Page\Service\PageServiceInterface;
@@ -18,7 +19,6 @@ use Psr\Http\Server\RequestHandlerInterface;
 use RuntimeException;
 
 use function file_get_contents;
-use function str_contains;
 
 class GetPageViewHandler implements RequestHandlerInterface
 {
@@ -38,13 +38,16 @@ class GetPageViewHandler implements RequestHandlerInterface
             throw new RuntimeException('The page handler needs a matched route. Route the request before dispatch.');
         }
 
-        if (str_contains($request->getHeaderLine('Accept'), 'text/markdown')) {
+        if (MarkdownNegotiation::wantsMarkdown($request)) {
             $markdownFile = $this->pageService->resolveMarkdownFilePath($template);
             if ($markdownFile !== null) {
                 return new TextResponse(
                     (string) file_get_contents($markdownFile),
                     StatusCodeInterface::STATUS_OK,
-                    ['Content-Type' => 'text/markdown; charset=utf-8'],
+                    [
+                        'Content-Type' => MarkdownNegotiation::CONTENT_TYPE,
+                        'Vary'         => MarkdownNegotiation::VARY,
+                    ],
                 );
             }
         }
@@ -55,7 +58,9 @@ class GetPageViewHandler implements RequestHandlerInterface
             $this->template->render($template, [
                 'posts'      => $posts,
                 'categories' => $categories,
-            ])
+            ]),
+            StatusCodeInterface::STATUS_OK,
+            ['Vary' => MarkdownNegotiation::VARY],
         );
     }
 }

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace LightTest\Unit\App\Handler;
 
-use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\XmlResponse;
 use Laminas\Diactoros\ServerRequest;
 use Light\App\Handler\GetSitemapViewHandler;
 use Light\App\Service\SitemapGenerator;
-use Light\Blog\Entity\Category;
 use Light\Blog\Repository\CategoryRepository;
 use LightTest\Unit\UnitTest;
 use Mezzio\Template\TemplateRendererInterface;
@@ -76,7 +74,7 @@ class GetSitemapViewHandlerTest extends UnitTest
 
         $this->assertInstanceOf(XmlResponse::class, $response);
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame(SitemapGenerator::CONTENT_TYPE, $response->getHeaderLine('Content-Type'));
+        $this->assertSame('application/xml; charset=UTF-8', $response->getHeaderLine('Content-Type'));
         $this->assertSame('<urlset><url><loc>cached</loc></url></urlset>', (string) $response->getBody());
     }
 
@@ -102,31 +100,20 @@ class GetSitemapViewHandlerTest extends UnitTest
     /**
      * @throws Exception
      */
-    public function testHandleReturns404WhenGenerationFailsAndNoFileExists(): void
+    public function testHandleLetsAGenerationFailureReachTheErrorHandler(): void
     {
         $sitemapGenerator = $this->createStub(SitemapGenerator::class);
         $sitemapGenerator->method('getSitemapFile')->willReturn($this->sitemapFile);
         $sitemapGenerator->method('write')->willThrowException(new RuntimeException('boom'));
 
-        $categories         = [$this->createStub(Category::class)];
-        $categoryRepository = $this->createStub(CategoryRepository::class);
-        $categoryRepository->method('getCategories')->willReturn($categories);
-
         $template = $this->createMock(TemplateRendererInterface::class);
-        $template->expects($this->once())->method('render')
-            ->willReturnCallback(function (string $name, mixed $parameters = []) use ($categories): string {
-                $this->assertSame('error::404', $name);
-                $this->assertIsArray($parameters);
-                $this->assertSame($categories, $parameters['categories']);
+        $template->expects($this->never())->method('render');
 
-                return '<html lang="en">not found</html>';
-            });
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('boom');
 
-        $response = $this->createHandler($sitemapGenerator, $template, $categoryRepository)
+        $this->createHandler($sitemapGenerator, $template, $this->createStub(CategoryRepository::class))
             ->handle(new ServerRequest());
-
-        $this->assertInstanceOf(HtmlResponse::class, $response);
-        $this->assertSame(404, $response->getStatusCode());
     }
 
     /**

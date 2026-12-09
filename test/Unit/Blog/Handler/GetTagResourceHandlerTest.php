@@ -72,23 +72,23 @@ class GetTagResourceHandlerTest extends UnitTest
     }
 
     /**
-     * A missing template must not surface as a 500.
+     * A render error is a server error. It must reach the error handler, which logs it,
+     * and must not show as "page not found".
      *
      * @throws Exception
      */
-    public function testHandleReturnsNotFoundWhenRenderingThrows(): void
+    public function testHandleLetsRenderErrorsReachTheErrorHandler(): void
     {
         $template = $this->createStub(TemplateRendererInterface::class);
         $template->method('render')->willThrowException(new RuntimeException('no template'));
 
         $blogService = $this->createMock(BlogServiceInterface::class);
-        $blogService->expects($this->once())
-            ->method('notFound')
-            ->willReturn(new HtmlResponse('', StatusCodeInterface::STATUS_NOT_FOUND));
+        $blogService->expects($this->never())->method('notFound');
 
-        $response = $this->createHandler($template, $blogService)->handle($this->createRequest());
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('no template');
 
-        $this->assertSame(404, $response->getStatusCode());
+        $this->createHandler($template, $blogService)->handle($this->createRequest());
     }
 
     /**

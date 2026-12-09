@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Factory;
 
+use Light\App\Helper\ConfigValue;
 use Light\App\Service\LlmsGenerator;
 use Light\Blog\Repository\PostRepository;
 use Psr\Container\ContainerInterface;
@@ -21,10 +22,10 @@ class LlmsGeneratorFactory
 
         return new LlmsGenerator(
             $postRepository,
-            $config['llms']['sourceDir'],
-            $config['llms']['indexFile'],
+            ConfigValue::requiredString($config, 'llms', 'sourceDir'),
+            ConfigValue::requiredString($config, 'llms', 'indexFile'),
             $config['application']['url'] ?? '',
-            $config['llms']['pagesDir'] ?? null,
+            ConfigValue::optionalString($config, 'llms', 'pagesDir'),
             $config['application']['meta']['title'] ?? 'Dotkernel',
         );
     }

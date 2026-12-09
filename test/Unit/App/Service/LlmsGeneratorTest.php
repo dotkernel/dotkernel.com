@@ -319,6 +319,56 @@ class LlmsGeneratorTest extends UnitTest
     }
 
     /**
+     * The title is YAML: `\"` is a quote, not a backslash and a quote.
+     *
+     * @throws Exception
+     */
+    public function testWriteDecodesYamlEscapesInTheArticleTitle(): void
+    {
+        $this->writeArticle('dotkernel', 'a-post', 'What \\"Production Ready\\" Means', 'A description.');
+        $posts = [$this->createPost('Raw title', 'a-post', 'dotkernel', 'Dotkernel')];
+
+        $this->createGenerator($posts)->write();
+
+        $this->assertStringContainsString('- [What "Production Ready" Means](', $this->writtenOutput());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testWriteEscapesBracketsInTheLinkText(): void
+    {
+        $this->writeArticle('dotkernel', 'a-post', 'Arrays [and] lists', 'A description.');
+        $posts = [$this->createPost('Raw title', 'a-post', 'dotkernel', 'Dotkernel')];
+
+        $this->createGenerator($posts)->write();
+
+        $this->assertStringContainsString('- [Arrays \\[and\\] lists](', $this->writtenOutput());
+    }
+
+    /**
+     * A `title:` line in the body is not front matter.
+     *
+     * @throws Exception
+     */
+    public function testWriteIgnoresATitleLineInTheBody(): void
+    {
+        $directory = $this->sourceDir . DIRECTORY_SEPARATOR . 'dotkernel';
+        mkdir($directory, 0775, true);
+        file_put_contents(
+            $directory . DIRECTORY_SEPARATOR . 'a-post.md',
+            "---\ndescription: \"A description.\"\n---\n\ntitle: \"From the body\"\n"
+        );
+        $posts = [$this->createPost('Entity title', 'a-post', 'dotkernel', 'Dotkernel')];
+
+        $this->createGenerator($posts)->write();
+
+        $output = $this->writtenOutput();
+        $this->assertStringContainsString('- [Entity title](', $output);
+        $this->assertStringNotContainsString('From the body', $output);
+    }
+
+    /**
      * @throws Exception
      */
     public function testWritePrefersTheTitleAndDescriptionFromTheArticleFrontMatterOverThePostEntity(): void
