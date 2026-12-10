@@ -37,7 +37,7 @@
         "dotkernel/dot-dependency-injection": "^2.0",
         "dotkernel/dot-errorhandler": "^6.0.0",
         "dotkernel/dot-log": "^6.0",
-        "dotkernel/dot-mail": "^5.4",
+        "dotkernel/dot-mail": "^6.0",
         "dotkernel/dot-response-header": "^4.0",
         "laminas/laminas-component-installer": "^3.9.0",
         "laminas/laminas-config-aggregator": "^1.21.0",
@@ -50,7 +50,7 @@
         "mezzio/mezzio-twigrenderer": "^2.21.0",
         "ramsey/uuid": "^4.10.0",
         "ramsey/uuid-doctrine": "^2.1.0",
-        "roave/psr-container-doctrine": "^5.2.2 || ^6.1.0",
+        "roave/psr-container-doctrine": "^6.1.0",
         "symfony/yaml": "^8.1",
         "twig/markdown-extra": "^3.31.1"
     },
