@@ -1,0 +1,151 @@
+html[data-theme="light"] .entry .hljs {
+  color: #2f3337;
+}
+
+html[data-theme="light"] .entry .hljs-subst {
+  color: #2f3337;
+}
+
+html[data-theme="light"] .entry .hljs-comment {
+  color: #656e77;
+}
+
+html[data-theme="light"] .entry .hljs-keyword,
+html[data-theme="light"] .entry .hljs-selector-tag,
+html[data-theme="light"] .entry .hljs-meta .hljs-keyword,
+html[data-theme="light"] .entry .hljs-doctag,
+html[data-theme="light"] .entry .hljs-section {
+  color: #015692;
+}
+
+html[data-theme="light"] .entry .hljs-attr {
+  color: #015692;
+}
+
+html[data-theme="light"] .entry .hljs-attribute {
+  color: #803378;
+}
+
+html[data-theme="light"] .entry .hljs-name,
+html[data-theme="light"] .entry .hljs-type,
+html[data-theme="light"] .entry .hljs-number,
+html[data-theme="light"] .entry .hljs-selector-id,
+html[data-theme="light"] .entry .hljs-quote,
+html[data-theme="light"] .entry .hljs-template-tag {
+  color: #b75501;
+}
+
+html[data-theme="light"] .entry .hljs-selector-class {
+  color: #015692;
+}
+
+html[data-theme="light"] .entry .hljs-string,
+html[data-theme="light"] .entry .hljs-regexp,
+html[data-theme="light"] .entry .hljs-symbol,
+html[data-theme="light"] .entry .hljs-variable,
+html[data-theme="light"] .entry .hljs-template-variable,
+html[data-theme="light"] .entry .hljs-link,
+html[data-theme="light"] .entry .hljs-selector-attr {
+  color: #54790d;
+}
+
+html[data-theme="light"] .entry .hljs-meta,
+html[data-theme="light"] .entry .hljs-selector-pseudo {
+  color: #015692;
+}
+
+html[data-theme="light"] .entry .hljs-built_in,
+html[data-theme="light"] .entry .hljs-title,
+html[data-theme="light"] .entry .hljs-literal {
+  color: #b75501;
+}
+
+html[data-theme="light"] .entry .hljs-bullet,
+html[data-theme="light"] .entry .hljs-code {
+  color: #535a60;
+}
+
+html[data-theme="light"] .entry .hljs-meta .hljs-string {
+  color: #54790d;
+}
+
+html[data-theme="light"] .entry .hljs-deletion {
+  color: #c02d2e;
+}
+
+html[data-theme="light"] .entry .hljs-addition {
+  color: #2f6f44;
+}
+
+html[data-theme="light"] .entry .hljs-emphasis {
+  font-style: italic;
+}
+
+html[data-theme="light"] .entry .hljs-strong {
+  font-weight: bold;
+}
+
+html[data-theme="dark"] .entry .hljs {
+  color: #F1EEE8;
+}
+
+html[data-theme="dark"] .entry .hljs-comment,
+html[data-theme="dark"] .entry .hljs-quote {
+  color: #A49C92;
+  font-style: italic;
+}
+
+html[data-theme="dark"] .entry .hljs-keyword,
+html[data-theme="dark"] .entry .hljs-selector-tag,
+html[data-theme="dark"] .entry .hljs-literal,
+html[data-theme="dark"] .entry .hljs-type,
+html[data-theme="dark"] .entry .hljs-doctag,
+html[data-theme="dark"] .entry .hljs-name,
+html[data-theme="dark"] .entry .hljs-tag,
+html[data-theme="dark"] .entry .hljs-deletion {
+  color: #8CB4FF;
+}
+
+html[data-theme="dark"] .entry .hljs-string,
+html[data-theme="dark"] .entry .hljs-regexp,
+html[data-theme="dark"] .entry .hljs-addition,
+html[data-theme="dark"] .entry .hljs-attribute,
+html[data-theme="dark"] .entry .hljs-meta .hljs-string {
+  color: #86D29B;
+}
+
+html[data-theme="dark"] .entry .hljs-title,
+html[data-theme="dark"] .entry .hljs-title.class_,
+html[data-theme="dark"] .entry .hljs-title.function_,
+html[data-theme="dark"] .entry .hljs-section,
+html[data-theme="dark"] .entry .hljs-built_in,
+html[data-theme="dark"] .entry .hljs-selector-id,
+html[data-theme="dark"] .entry .hljs-selector-class {
+  color: #C9A6F7;
+}
+
+html[data-theme="dark"] .entry .hljs-number,
+html[data-theme="dark"] .entry .hljs-symbol,
+html[data-theme="dark"] .entry .hljs-bullet,
+html[data-theme="dark"] .entry .hljs-variable,
+html[data-theme="dark"] .entry .hljs-template-variable,
+html[data-theme="dark"] .entry .hljs-attr,
+html[data-theme="dark"] .entry .hljs-link {
+  color: #FF9EB0;
+}
+
+html[data-theme="dark"] .entry .hljs-meta,
+html[data-theme="dark"] .entry .hljs-params,
+html[data-theme="dark"] .entry .hljs-punctuation,
+html[data-theme="dark"] .entry .hljs-operator,
+html[data-theme="dark"] .entry .hljs-subst {
+  color: #B8B0A6;
+}
+
+html[data-theme="dark"] .entry .hljs-emphasis {
+  font-style: italic;
+}
+
+html[data-theme="dark"] .entry .hljs-strong {
+  font-weight: 600;
+}
