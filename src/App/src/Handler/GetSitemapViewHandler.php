@@ -14,7 +14,6 @@ use Mezzio\Template\TemplateRendererInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Throwable;
 
 use function file_get_contents;
 use function filesize;
@@ -34,10 +33,8 @@ class GetSitemapViewHandler implements RequestHandlerInterface
         $sitemapFile = $this->sitemapGenerator->getSitemapFile();
 
         if (! is_file($sitemapFile) || filesize($sitemapFile) === 0) {
-            try {
-                $this->sitemapGenerator->write();
-            } catch (Throwable) {
-            }
+            // A failed write is a server error: let it reach the error handler, which logs it.
+            $this->sitemapGenerator->write();
         }
 
         if (! is_file($sitemapFile) || filesize($sitemapFile) === 0) {

@@ -7,7 +7,7 @@ return [
     'rka' => [
         'ip_address' => [
             // Inspect proxy headers below instead of using REMOTE_ADDR only.
-            'check_proxy_headers' => true,
+            'check_proxy_headers' => false,
             // Proxy IPs/CIDRs/wildcards trusted to set the headers below.
             'trusted_proxies' => [],
             // Request attribute the resolved IP is stored under.

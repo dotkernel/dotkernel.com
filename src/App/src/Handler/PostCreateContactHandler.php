@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Light\App\Handler;
 
 use Dot\DependencyInjection\Attribute\Inject;
+use Fig\Http\Message\StatusCodeInterface;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\RedirectResponse;
 use Light\App\Enum\ContactTopicEnum;
@@ -73,7 +74,7 @@ class PostCreateContactHandler implements RequestHandlerInterface
                 'contact_mail_failed' => $mailFailed,
                 'query'               => ContactService::extractQuery(is_array($rawBody) ? $rawBody : []),
                 'turnstile_site_key'  => $this->contactService->turnstileSiteKey(),
-            ]));
+            ]), $mailFailed ? StatusCodeInterface::STATUS_SERVICE_UNAVAILABLE : StatusCodeInterface::STATUS_OK);
         }
 
         return new RedirectResponse(

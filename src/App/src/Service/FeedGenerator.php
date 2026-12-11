@@ -18,6 +18,7 @@ class FeedGenerator
     public const CONTENT_TYPE = 'application/rss+xml; charset=UTF-8';
 
     private const MEDIA_NAMESPACE = 'http://search.yahoo.com/mrss/';
+    private const ATOM_NAMESPACE  = 'http://www.w3.org/2005/Atom';
 
     public function __construct(
         private readonly PostRepository $postRepository,
@@ -44,6 +45,7 @@ class FeedGenerator
         $rss = $dom->createElement('rss');
         $rss->setAttribute('version', '2.0');
         $rss->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:media', self::MEDIA_NAMESPACE);
+        $rss->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:atom', self::ATOM_NAMESPACE);
         $dom->appendChild($rss);
 
         $channel = $dom->createElement('channel');
@@ -62,15 +64,16 @@ class FeedGenerator
 
             $this->appendText($dom, $item, 'title', $post->getTitle());
             $this->appendText($dom, $item, 'link', $link);
-            $this->appendText($dom, $item, 'description', $post->getTlDr() ?? $post->getExcerpt());
+            $tlDr = $post->getTlDr();
+            $this->appendText($dom, $item, 'description', $tlDr !== null && $tlDr !== '' ? $tlDr : $post->getExcerpt());
             $this->appendText($dom, $item, 'pubDate', $post->getPostDate()->format(DateTimeInterface::RSS));
-            $this->appendText(
-                $dom,
-                $item,
-                'updatedAt',
-                $post->getUpdatedFormatted(DateTimeInterface::RSS) ??
-                $post->getPostDate()->format(DateTimeInterface::RSS)
-            );
+            // RSS 2.0 has no element for the update date. Atom's `updated` (RFC 3339) is the common extension.
+            $updated = $dom->createElementNS(self::ATOM_NAMESPACE, 'atom:updated');
+            $updated->appendChild($dom->createTextNode(
+                $post->getUpdatedFormatted(DateTimeInterface::RFC3339) ??
+                $post->getPostDate()->format(DateTimeInterface::RFC3339)
+            ));
+            $item->appendChild($updated);
             $this->appendText($dom, $item, 'guid', $link);
 
             $image = $post->getOpenGraphImage();

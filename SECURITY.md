@@ -2,11 +2,13 @@
 
 ## Supported Versions
 
+This project is the source of the www.dotkernel.com site. It does not publish releases.
 
-| Version | Supported          |
-|---------| ------------------ |
-| 1.x     | :white_check_mark: |
-
+| Version | Supported |
+| --- | --- |
+| The live site at www.dotkernel.com | :white_check_mark: |
+| The `main` branch | :white_check_mark: |
+| Other branches | :x: |
 
 ## Reporting Potential Security Issues
 
@@ -21,18 +23,12 @@ When reporting issues, please provide the following information:
 - A summary of the security vulnerability and impact
 
 We request that you contact us via the email address above and give the
-project contributors a chance to resolve the vulnerability and issue a new
-release prior to any public exposure; this helps protect the project's
-users, and provides them with a chance to upgrade and/or update in order to
-protect their applications.
-
+project contributors a chance to resolve the vulnerability before any public
+exposure.
 
 ## Policy
 
 If we verify a reported security vulnerability, our policy is:
 
-- We will patch the current release branch, as well as the immediate prior minor
-  release branch.
-
-- After patching the release branches, we will immediately issue new security
-  fix releases for each patched release branch.
+- We fix it on the `main` branch.
+- We deploy the fix to the live site.

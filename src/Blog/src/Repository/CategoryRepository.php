@@ -65,13 +65,16 @@ class CategoryRepository extends AbstractRepository
     public function getCategoryPost(Category $category, array $params): DoctrinePaginator
     {
         $qb = $this->getQueryBuilder()
-            ->select('articles')
+            ->select('articles', 'category', 'author')
             ->from(Post::class, 'articles')
+            ->innerJoin('articles.category', 'category')
+            ->innerJoin('articles.author', 'author')
             ->where('articles.category = :category')
             ->andWhere('articles.status = :published')
             ->setParameter('category', $category)
             ->setParameter('published', PostStatusEnum::Published)
             ->orderBy('articles.postDate', $params['dir'])
+            ->addOrderBy('articles.id', $params['dir'])
             ->setFirstResult($params['offset'])
             ->setMaxResults($params['limit']);
 

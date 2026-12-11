@@ -5,51 +5,75 @@ declare(strict_types=1);
 namespace LightTest\Unit\App\Entity;
 
 use DateTimeImmutable;
-use Light\App\Entity\AbstractEntity;
+use Light\Blog\Entity\Tag;
 use LightTest\Unit\UnitTest;
 use Ramsey\Uuid\Uuid;
-use Ramsey\Uuid\UuidInterface;
 
+/**
+ * Tests the AbstractEntity behaviour through Tag, a real entity that adds nothing to it.
+ */
 class AbstractEntityTest extends UnitTest
 {
-    public function testWillInstantiate(): void
+    public function testTheConstructorAssignsAVersion7Uuid(): void
     {
-        $entity = new class extends AbstractEntity {
-            public function getId(): UuidInterface
-            {
-                return Uuid::uuid7();
-            }
+        // The version is the first digit of the third group: xxxxxxxx-xxxx-7xxx-...
+        $this->assertSame('7', (new Tag())->getId()->toString()[14]);
+    }
 
-            /**
-             * @return array<string, mixed>
-             */
-            public function getArrayCopy(): array
-            {
-                return [];
-            }
+    public function testSetIdReplacesTheId(): void
+    {
+        $id  = Uuid::uuid7();
+        $tag = (new Tag())->setId($id);
 
-            public function getCreated(): ?DateTimeImmutable
-            {
-                return null;
-            }
+        $this->assertSame($id, $tag->getId());
+    }
 
-            public function getCreatedFormatted(string $dateFormat = 'Y-m-d H:i:s'): string
-            {
-                return '';
-            }
+    /**
+     * Before persist, `created` is not set. The nullable getters must say so, not throw.
+     */
+    public function testTheTimestampsAreNullBeforePersist(): void
+    {
+        $tag = new Tag();
 
-            public function getUpdated(): ?DateTimeImmutable
-            {
-                return null;
-            }
+        $this->assertNull($tag->getCreated());
+        $this->assertNull($tag->getCreatedFormatted());
+        $this->assertNull($tag->getUpdated());
+        $this->assertNull($tag->getUpdatedFormatted());
+    }
 
-            public function getUpdatedFormatted(string $dateFormat = 'Y-m-d H:i:s'): ?string
-            {
-                return null;
-            }
-        };
+    public function testThePrePersistCallbackSetsTheCreatedDate(): void
+    {
+        $before = new DateTimeImmutable();
+        $tag    = new Tag();
+        $tag->created();
 
-        $this->assertContainsOnlyInstancesOf(AbstractEntity::class, [$entity]);
-        $this->assertContainsOnlyInstancesOf(UuidInterface::class, [$entity->getId()]);
+        $created = $tag->getCreated();
+        $this->assertInstanceOf(DateTimeImmutable::class, $created);
+        $this->assertGreaterThanOrEqual($before, $created);
+        $this->assertSame($created->format('Y-m-d'), $tag->getCreatedFormatted('Y-m-d'));
+    }
+
+    public function testThePreUpdateCallbackSetsTheUpdatedDate(): void
+    {
+        $tag = new Tag();
+        $tag->touch();
+
+        $updated = $tag->getUpdated();
+        $this->assertInstanceOf(DateTimeImmutable::class, $updated);
+        $this->assertSame($updated->format('Y-m-d'), $tag->getUpdatedFormatted('Y-m-d'));
+    }
+
+    public function testExchangeArrayCallsTheSettersAndSkipsUnknownProperties(): void
+    {
+        $tag = new Tag();
+        $tag->exchangeArray([
+            'name'    => 'PHP',
+            'slug'    => 'php',
+            'unknown' => 'ignored',
+            'nothing' => ['ignored'],
+        ]);
+
+        $this->assertSame('PHP', $tag->getName());
+        $this->assertSame('php', $tag->getSlug());
     }
 }

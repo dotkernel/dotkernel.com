@@ -14,7 +14,6 @@ use Mezzio\Template\TemplateRendererInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Throwable;
 
 use function file_get_contents;
 use function filesize;
@@ -34,10 +33,8 @@ class GetFeedViewHandler implements RequestHandlerInterface
         $feedFile = $this->feedGenerator->getFeedFile();
 
         if (! is_file($feedFile) || filesize($feedFile) === 0) {
-            try {
-                $this->feedGenerator->write();
-            } catch (Throwable) {
-            }
+            // A failed write is a server error: let it reach the error handler, which logs it.
+            $this->feedGenerator->write();
         }
 
         if (! is_file($feedFile) || filesize($feedFile) === 0) {

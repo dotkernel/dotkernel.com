@@ -57,6 +57,7 @@ class GetPageViewHandlerTest extends UnitTest
         $response = $this->createHandler()->handle($this->createRequest('page::api'));
 
         $this->assertStringContainsString('text/html', $response->getHeaderLine('Content-Type'));
+        $this->assertSame('Accept', $response->getHeaderLine('Vary'));
     }
 
     /**
@@ -136,6 +137,7 @@ class GetPageViewHandlerTest extends UnitTest
         $this->assertSame(StatusCodeInterface::STATUS_OK, $response->getStatusCode());
         $this->assertStringContainsString('text/markdown', $response->getHeaderLine('Content-Type'));
         $this->assertSame('# Dotkernel API', (string) $response->getBody());
+        $this->assertSame('Accept', $response->getHeaderLine('Vary'));
 
         unlink($markdownFile);
     }

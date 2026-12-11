@@ -18,8 +18,9 @@ use function file_put_contents;
 use function glob;
 use function implode;
 use function in_array;
-use function preg_match;
+use function is_string;
 use function sprintf;
+use function str_replace;
 use function strcasecmp;
 use function trim;
 use function uasort;
@@ -278,7 +279,7 @@ class LlmsGenerator
     {
         return sprintf(
             '- [%s](%s/%s/%s.md): %s',
-            $entry['title'],
+            self::linkText($entry['title']),
             $this->baseUrl,
             $slug,
             $entry['post']->getSlug(),
@@ -293,7 +294,7 @@ class LlmsGenerator
     {
         return sprintf(
             '- [%s](%s/%s/%s.md) *(%s)*: %s',
-            $entry['title'],
+            self::linkText($entry['title']),
             $this->baseUrl,
             $slug,
             $entry['post']->getSlug(),
@@ -363,7 +364,7 @@ class LlmsGenerator
         foreach ($pages as $page) {
             $lines[] = sprintf(
                 '- [%s](%s/%s): %s',
-                $page['title'],
+                self::linkText($page['title']),
                 $this->baseUrl,
                 $page['path'],
                 $page['description'],
@@ -398,7 +399,7 @@ class LlmsGenerator
 
             $lines[] = sprintf(
                 '- [%s](%s/%s.md): %s',
-                trim(explode('|', $title, 2)[0]),
+                self::linkText(trim(explode('|', $title, 2)[0])),
                 $this->baseUrl,
                 $slug,
                 $description,
@@ -408,13 +409,26 @@ class LlmsGenerator
         return $lines === [] ? '' : implode("\n", $lines) . "\n";
     }
 
+    /**
+     * Reads one field of the YAML front matter, with the YAML escapes decoded.
+     * Only the front matter is read, not the body.
+     */
     private function extractFrontMatterField(string $contents, string $field): ?string
     {
-        if (preg_match(sprintf('/^%s:\s*"(.*)"\s*$/m', $field), $contents, $matches) === 1) {
-            return trim($matches[1]);
+        $value = FrontMatter::parse($contents)['meta'][$field] ?? null;
+        if (! is_string($value) || trim($value) === '') {
+            return null;
         }
 
-        return null;
+        return trim($value);
+    }
+
+    /**
+     * Escapes the characters that end Markdown link text.
+     */
+    private static function linkText(string $text): string
+    {
+        return str_replace(['\\', '[', ']'], ['\\\\', '\\[', '\\]'], $text);
     }
 
     private function buildHeader(): string

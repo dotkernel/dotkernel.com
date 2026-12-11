@@ -12,6 +12,7 @@ use Light\Blog\Entity\Category;
 use Light\Blog\Repository\CategoryRepository;
 use LightTest\Unit\UnitTest;
 use Mezzio\Template\TemplateRendererInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Exception;
 
 use function bin2hex;
@@ -106,6 +107,30 @@ class GetMarkdownArticleHandlerTest extends UnitTest
     public function testHandleReturns404WhenTheSlugAttemptsToEscapeTheArticlesDirectory(): void
     {
         $this->assertNotFound($this->createHandler()->handle($this->request('news', '../../etc/passwd')));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function invalidSlugProvider(): iterable
+    {
+        yield 'null byte in the category' => ["\0", 'a-post'];
+        yield 'null byte in the slug' => ['news', "a-post\0"];
+        yield 'uppercase letters' => ['News', 'a-post'];
+        yield 'a dot' => ['news', 'a.post'];
+        yield 'a slash' => ['news', 'a/post'];
+        yield 'a space' => ['news', 'a post'];
+    }
+
+    /**
+     * FastRoute decodes the path, so `GET /%00/x.md` reaches the handler with a null byte.
+     *
+     * @throws Exception
+     */
+    #[DataProvider('invalidSlugProvider')]
+    public function testHandleReturns404ForASlugWithInvalidCharacters(string $categorySlug, string $slug): void
+    {
+        $this->assertNotFound($this->createHandler()->handle($this->request($categorySlug, $slug)));
     }
 
     /**

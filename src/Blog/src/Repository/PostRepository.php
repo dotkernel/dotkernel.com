@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Light\Blog\Repository;
 
 use Doctrine\ORM\Tools\Pagination\Paginator as DoctrinePaginator;
+use Light\App\DBAL\Types\UuidType;
 use Light\App\Repository\AbstractRepository;
 use Light\Blog\Entity\Author;
 use Light\Blog\Entity\Post;
@@ -19,12 +20,14 @@ class PostRepository extends AbstractRepository
     public function getArticles(array $params): DoctrinePaginator
     {
         $qb = $this->getQueryBuilder()
-            ->select('articles')
+            ->select('articles', 'category', 'author')
             ->from(Post::class, 'articles')
-            ->leftJoin('articles.category', 'category')
+            ->innerJoin('articles.category', 'category')
+            ->innerJoin('articles.author', 'author')
             ->where('articles.status = :published')
             ->setParameter('published', PostStatusEnum::Published)
             ->orderBy('articles.postDate', $params['dir'])
+            ->addOrderBy('articles.id', $params['dir'])
             ->setFirstResult($params['offset'])
             ->setMaxResults($params['limit']);
 
@@ -55,13 +58,16 @@ class PostRepository extends AbstractRepository
     public function getArticleByAuthor(Author $author, array $params): DoctrinePaginator
     {
         $qb = $this->getQueryBuilder()
-            ->select('posts')
+            ->select('posts', 'category', 'author')
             ->from(Post::class, 'posts')
+            ->innerJoin('posts.category', 'category')
+            ->innerJoin('posts.author', 'author')
             ->where('posts.author = :author')
             ->andWhere('posts.status = :published')
             ->setParameter('author', $author)
             ->setParameter('published', PostStatusEnum::Published)
             ->orderBy('posts.postDate', $params['dir'])
+            ->addOrderBy('posts.id', $params['dir'])
             ->setFirstResult($params['offset'])
             ->setMaxResults($params['limit']);
 
@@ -77,10 +83,12 @@ class PostRepository extends AbstractRepository
             ->select('articles')
             ->from(Post::class, 'articles')
             ->where('articles.status = :published')
-            ->andWhere('articles.postDate < :postDate')
+            ->andWhere('articles.postDate < :postDate OR (articles.postDate = :postDate AND articles.id < :id)')
             ->setParameter('published', PostStatusEnum::Published)
             ->setParameter('postDate', $post->getPostDate())
+            ->setParameter('id', $post->getId(), UuidType::NAME)
             ->orderBy('articles.postDate', 'DESC')
+            ->addOrderBy('articles.id', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -89,10 +97,12 @@ class PostRepository extends AbstractRepository
             ->select('articles')
             ->from(Post::class, 'articles')
             ->where('articles.status = :published')
-            ->andWhere('articles.postDate > :postDate')
+            ->andWhere('articles.postDate > :postDate OR (articles.postDate = :postDate AND articles.id > :id)')
             ->setParameter('published', PostStatusEnum::Published)
             ->setParameter('postDate', $post->getPostDate())
+            ->setParameter('id', $post->getId(), UuidType::NAME)
             ->orderBy('articles.postDate', 'ASC')
+            ->addOrderBy('articles.id', 'ASC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();

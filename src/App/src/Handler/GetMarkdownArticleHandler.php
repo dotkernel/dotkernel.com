@@ -15,12 +15,15 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 use function file_get_contents;
 use function is_file;
+use function preg_match;
 use function realpath;
 use function rtrim;
 use function str_starts_with;
 
 class GetMarkdownArticleHandler implements RequestHandlerInterface
 {
+    private const SLUG_PATTERN = '/^[a-z0-9-]+$/';
+
     public function __construct(
         private readonly TemplateRendererInterface $template,
         private readonly CategoryRepository $categoryRepository,
@@ -47,7 +50,9 @@ class GetMarkdownArticleHandler implements RequestHandlerInterface
 
     private function resolveFilePath(string $categorySlug, string $slug): ?string
     {
-        if ($categorySlug === '' || $slug === '') {
+        // Slugs are lowercase letters, digits and hyphens. Anything else, for example a
+        // null byte that realpath() rejects with a ValueError, cannot name an article.
+        if (preg_match(self::SLUG_PATTERN, $categorySlug) !== 1 || preg_match(self::SLUG_PATTERN, $slug) !== 1) {
             return null;
         }
 

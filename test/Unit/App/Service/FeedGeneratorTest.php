@@ -107,6 +107,38 @@ class FeedGeneratorTest extends UnitTest
     /**
      * @throws Exception
      */
+    public function testWriteFallsBackToTheExcerptWhenTlDrIsEmpty(): void
+    {
+        $post = $this->createPost('A post', 'a-post', 'news', tlDr: '', excerpt: 'The excerpt');
+        $this->createGenerator([$post])->write();
+
+        $this->assertSame('The excerpt', (string) $this->loadFeed()->channel->item->description);
+    }
+
+    /**
+     * RSS 2.0 has no update element. The feed uses Atom's `updated`, in RFC 3339 format.
+     *
+     * @throws Exception
+     */
+    public function testWriteGivesTheUpdateDateAsAtomUpdated(): void
+    {
+        $post = $this->createPost('A post', 'a-post', 'news');
+        $this->createGenerator([$post])->write();
+
+        $item = $this->loadFeed()->channel->item;
+        $this->assertCount(0, $item->updatedAt);
+
+        $atom = $item->children('http://www.w3.org/2005/Atom');
+        $this->assertCount(1, $atom->updated);
+        $this->assertMatchesRegularExpression(
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/',
+            (string) $atom->updated
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
     public function testWritePrefersTlDrOverTheExcerptWhenBothArePresent(): void
     {
         $post = $this->createPost('A post', 'a-post', 'news', tlDr: 'The tl;dr', excerpt: 'The excerpt');
