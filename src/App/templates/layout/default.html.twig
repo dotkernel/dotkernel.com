@@ -22,10 +22,10 @@
     {% block head_links %}{% endblock %}
 
     <link href="https://use.fontawesome.com/releases/v5.0.6/css/all.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="{{ asset('css/app.css') }}" rel="stylesheet" />
+    <link rel="preload" href="{{ asset('fonts/Barlow-400-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/SpaceGrotesk-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link href="{{ asset('css/fonts.css') }}" rel="stylesheet" />
+    <link href="{{ asset('css/app.css?v1') }}" rel="stylesheet" />
     {% block json_ld %}{% endblock %}
     {% block stylesheets %}{% endblock %}
 </head>
@@ -143,7 +143,7 @@
         </div>
     </div>
 </footer>
-<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/app.js?v1') }}"></script>
 {% block javascript %}{% endblock %}
 {% if app.promptwatch.enabled %}
 <script>

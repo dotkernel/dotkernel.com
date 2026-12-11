@@ -31,6 +31,7 @@ html[data-theme="light"] {
   --state-security-dim: rgba(199, 31, 56, .12);
   --state-archived: #6B665C;
   --state-archived-dim: rgba(107, 102, 92, .1);
+
 }
 
 html[data-theme="dark"] {
@@ -55,15 +56,6 @@ html[data-theme="dark"] {
   --sage-dim: rgba(140, 23, 41, .16);
   --nav-bg: rgba(11, 11, 11, .86);
 
-  /* Lifted for the dark surfaces; same four states as the light theme. */
-  --state-active: #58B79A;
-  --state-active-dim: rgba(88, 183, 154, .16);
-  --state-maintenance: #DCA23C;
-  --state-maintenance-dim: rgba(220, 162, 60, .16);
-  --state-security: #E8637A;
-  --state-security-dim: rgba(232, 99, 122, .16);
-  --state-archived: #8A847C;
-  --state-archived-dim: rgba(138, 132, 124, .14);
 }
 
 html {
@@ -73,6 +65,7 @@ html {
   --maxw: 1180px;
   --radius: 12px;
   --mono: 'Space Grotesk', sans-serif;
+  --code-font: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: 'Barlow', -apple-system, sans-serif;
 }
 
