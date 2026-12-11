@@ -60,3 +60,4 @@ package-lock.json
 /public/llms.txt
 /public/feed.xml
 /public/sitemap.xml
+/public/images/app/favicon/site.webmanifest
