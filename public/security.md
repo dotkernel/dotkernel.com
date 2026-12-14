@@ -10,8 +10,8 @@ language: "en"
 Security . Responsible disclosure
 
 If you have encountered a potential security vulnerability in a Dotkernel project, write to
-security@dotkernel.com. We will work with you to verify it and patch it, on the current release branch and the
-one before it. The details go public once the fix is out, never before.
+security@dotkernel.com. We will work with you to verify it and patch it, on every release branch under an
+**active** or **maintenance** status. The details go public once the fix is out, never before.
 
 - [Report by email](mailto:security@dotkernel.com)
 - [Draft an advisory](https://github.com/dotkernel/dot-user/security/advisories/new)
@@ -19,7 +19,7 @@ one before it. The details go public once the fix is out, never before.
 | | |
 | --- | --- |
 | Contact | security@dotkernel.com |
-| Patched | Current + prior minor |
+| Patched | Active + maintenance branches |
 
 Who knows what, when:
 
@@ -58,8 +58,10 @@ Two steps are yours, four are ours. Nothing becomes public until the patched rel
 
 - **We verify it with you.** We confirm the vulnerability and establish which release branches carry it. If we
   cannot reproduce it from the report, we come back to you rather than close it.
-- **We patch two branches.** The current release branch, as well as the immediate prior minor release branch.
-  Older branches are not patched.
+- **We patch every supported branch.** Every release branch under an **active** or **maintenance** status gets
+  the patch. Age is not what decides it: a branch is covered as long as it carries one of those two statuses.
+  You can check where a package stands on the
+  [packages lifecycle page](https://www.dotkernel.com/dotkernel-packages-oss-lifecycle/).
 - **We release the fix.** After patching the release branches, we immediately issue new security fix releases for
   each patched branch.
 - **We publish the advisory.** It details the vulnerability and the recommendations for end users to protect

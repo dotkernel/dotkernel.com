@@ -67,9 +67,9 @@
                 <h1>Tell us before you tell the internet</h1>
                 <p class="sub">
                     If you have encountered a potential security vulnerability in a Dotkernel project, write to
-                    <strong>security@dotkernel.com</strong>. We will work with you to verify it and patch it, on the
-                    current release branch and the one before it. The details go public once the fix is out, never
-                    before.
+                    <strong>security@dotkernel.com</strong>. We will work with you to verify it and patch it, on
+                    every release branch under an <strong>active</strong> or <strong>maintenance</strong> status. The
+                    details go public once the fix is out, never before.
                 </p>
                 <div class="hero-ctas">
                     <a class="btn btn-primary" href="mailto:security@dotkernel.com">
@@ -84,7 +84,7 @@
                 </div>
                 <div class="hero-stack-note">
                     <div><span>Contact</span> security@dotkernel.com</div>
-                    <div><span>Patched</span> Current + prior minor</div>
+                    <div><span>Patched</span> Active + maintenance branches</div>
                 </div>
             </div>
 
@@ -184,10 +184,11 @@
 
                 <div class="dstep is-us">
                     <span class="dwho">Dotkernel</span>
-                    <h4>We patch two branches</h4>
-                    <p>The current release branch, as well as the immediate prior minor release branch. Older
-                       branches are not patched - which is the practical reason to stay close to the current
-                       minor.</p>
+                    <h4>We patch every supported branch</h4>
+                    <p>Every release branch under an <strong>active</strong> or <strong>maintenance</strong>
+                       status gets the patch. Age is not what decides it: a branch is covered as long as it
+                       carries one of those two statuses. You can check where a package stands on the
+                       <a href="{{ url('page::dotkernel-packages-oss-lifecycle') }}">packages lifecycle page</a>.</p>
                 </div>
 
                 <div class="dstep is-us">
