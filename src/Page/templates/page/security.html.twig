@@ -1,0 +1,305 @@
+{% extends '@layout/default.html.twig' %}
+
+{% set routeName = 'page::security' %}
+{% set meta = {
+    title: 'Security Policy | Report a vulnerability in Dotkernel',
+    description: 'How to report a potential security vulnerability in a Dotkernel component, what to include in the '
+        ~ 'report, and how we patch, release and publish a security advisory.',
+} %}
+
+{% block head_links %}<link rel="alternate" type="text/markdown" href="/security.md">{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .disclosure { position: relative; padding-left: 30px; }
+        .disclosure:before { content: ""; position: absolute; top: 10px; bottom: 10px; left: 10px; width: 2px; background: linear-gradient(180deg, var(--periwinkle), var(--brand-red)); opacity: .45; }
+        .dstep { position: relative; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--periwinkle); border-radius: 10px; padding: 18px 22px; margin-bottom: 12px; }
+        .dstep.is-us { border-left-color: var(--brand-red); }
+        .dstep:before { content: ""; position: absolute; left: -25px; top: 26px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2px solid var(--teal); }
+        .dstep h4 { font-family: var(--mono); font-size: 14.5px; font-weight: 500; color: var(--text); margin: 0; }
+        .dstep p { margin: 9px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--text-muted); }
+        .dwho { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 5px; }
+        .dstep.is-us .dwho { color: var(--brand-red); }
+
+        .dline { display: flex; align-items: center; gap: 10px; margin: 26px 0 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+        .dline:before { content: ""; flex: 1; height: 1px; background: var(--border); }
+        .dline:after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+        .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+        .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; }
+        .channel h4 { font-family: var(--mono); font-size: 14px; margin: 0 0 8px; color: var(--text); }
+        .channel p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+        .channel.is-no { border-style: dashed; background: transparent; }
+        .channel.is-no h4 { color: var(--text-dim); }
+
+        .report-fields { list-style: none; margin: 0; padding: 0; counter-reset: rf; }
+        .report-fields li { counter-increment: rf; position: relative; padding: 14px 0 14px 46px; border-bottom: 1px solid var(--border-soft); font-size: 14.5px; line-height: 1.65; color: var(--text-muted); }
+        .report-fields li:last-child { border-bottom: 0; }
+        .report-fields li:before { content: counter(rf, decimal-leading-zero); position: absolute; left: 0; top: 14px; font-family: var(--mono); font-size: 11.5px; color: var(--teal); }
+        .report-fields strong { color: var(--text); font-weight: 500; }
+
+        .hero-ctas { align-items: center; }
+        .hero .hero-ctas .md-actions-bar { margin-top: 0; }
+
+        .timeline-card { display: flex; flex-direction: column; gap: 0; }
+        .tl-row { display: flex; align-items: center; gap: 14px; padding: 14px 4px; }
+        .tl-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+        .tl-row + .tl-row { border-top: 1px dashed var(--border); }
+        .tl-text { font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+        .tl-note { font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); margin-left: auto; white-space: nowrap; }
+
+        @media (max-width: 760px) {
+            .channels { grid-template-columns: 1fr; }
+            .disclosure { padding-left: 22px; }
+            .disclosure:before { left: 5px; }
+            .dstep:before { left: -21px; }
+            .tl-note { display: none; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <section class="hero" style="--page-accent:var(--brand-red); --page-accent-dim:var(--sage-dim)">
+        <div class="wrap hero-grid">
+            <div>
+                <span class="eyebrow">Security . Responsible disclosure</span>
+                <h1>Tell us before you tell the internet</h1>
+                <p class="sub">
+                    If you have encountered a potential security vulnerability in a Dotkernel project, write to
+                    <strong>security@dotkernel.com</strong>. We will work with you to verify it and patch it, on the
+                    current release branch and the one before it. The details go public once the fix is out, never
+                    before.
+                </p>
+                <div class="hero-ctas">
+                    <a class="btn btn-primary" href="mailto:security@dotkernel.com">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                        Report by email
+                    </a>
+                    <a class="btn btn-ghost" href="https://github.com/dotkernel/dot-user/security/advisories/new" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.1.83-.27.83-.58v-2.17c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.08-.75.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.53.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .31.22.69.83.57A12 12 0 0 0 12 .5z"/></svg>
+                        Draft an advisory
+                    </a>
+                    {{ include('@partial/markdown-actions.html.twig', {markdown_url: absolute_url(asset('security.md'))}) }}
+                </div>
+                <div class="hero-stack-note">
+                    <div><span>Contact</span> security@dotkernel.com</div>
+                    <div><span>Patched</span> Current + prior minor</div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="pipeline">
+                    <div class="pipeline-label"><span>Who knows what, when</span></div>
+                    <div class="timeline-card">
+                        <div class="tl-row">
+                            <span class="tl-dot" style="background:var(--periwinkle)"></span>
+                            <span class="tl-text">You and the maintainers</span>
+                            <span class="tl-note">on report</span>
+                        </div>
+                        <div class="tl-row">
+                            <span class="tl-dot" style="background:var(--teal)"></span>
+                            <span class="tl-text">Still only you and us</span>
+                            <span class="tl-note">while patching</span>
+                        </div>
+                        <div class="tl-row">
+                            <span class="tl-dot" style="background:var(--sage)"></span>
+                            <span class="tl-text">Fix releases are out</span>
+                            <span class="tl-note">upgrade path exists</span>
+                        </div>
+                        <div class="tl-row">
+                            <span class="tl-dot" style="background:var(--brand-red)"></span>
+                            <span class="tl-text">Advisory published</span>
+                            <span class="tl-note">everyone</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="wrap split">
+            <div>
+                <span class="eyebrow">Why this order</span>
+                <h2>A fix should exist on the day the details do</h2>
+                <p class="lede">
+                    We request that you contact us at the address above and give the project contributors a chance to
+                    resolve the vulnerability and issue a new release prior to any public exposure. This is not about
+                    keeping a problem quiet. It is about which of two events happens first.
+                </p>
+                <p class="lede">
+                    Published first, a vulnerability is a window that every reader can use and no one can close.
+                    Published after the release, it is a note telling people whether they were affected and what
+                    version to move to.
+                </p>
+            </div>
+            <div class="callout">
+                <h4>What we ask of you</h4>
+                <p>
+                    Send the report privately, and wait for the fix release before you write it up, talk about it or
+                    open an issue. We will tell you when the advisory is out.
+                </p>
+                <p>
+                    If you would like to be named as the reporter in the advisory, say so. If you would rather not
+                    be, that is the default.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section style="background:var(--surface-2);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);" id="disclosure-flow">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">From report to advisory</span>
+                <h2>What happens after you press send</h2>
+                <p>Two steps are yours, four are ours. Nothing becomes public until the patched releases exist.</p>
+            </div>
+
+            <div class="disclosure">
+
+                <div class="dstep">
+                    <span class="dwho">Your side</span>
+                    <h4>You send the report, privately</h4>
+                    <p>By email, or as a draft advisory on the repository. Name the component or components
+                       affected, describe how to reproduce the issue, and summarise the vulnerability and its
+                       impact.</p>
+                </div>
+
+                <div class="dstep">
+                    <span class="dwho">Your side</span>
+                    <h4>You hold the details</h4>
+                    <p>No public issue, no pull request that gives the bug away, no write-up yet. This is the whole
+                       ask, and it lasts only until the fix release.</p>
+                </div>
+
+                <div class="dline">We take it from here</div>
+
+                <div class="dstep is-us">
+                    <span class="dwho">Dotkernel</span>
+                    <h4>We verify it with you</h4>
+                    <p>We work with you to confirm the vulnerability and establish which release branches carry it.
+                       If we cannot reproduce it from the report, we come back to you rather than close it.</p>
+                </div>
+
+                <div class="dstep is-us">
+                    <span class="dwho">Dotkernel</span>
+                    <h4>We patch two branches</h4>
+                    <p>The current release branch, as well as the immediate prior minor release branch. Older
+                       branches are not patched - which is the practical reason to stay close to the current
+                       minor.</p>
+                </div>
+
+                <div class="dstep is-us">
+                    <span class="dwho">Dotkernel</span>
+                    <h4>We release the fix</h4>
+                    <p>After patching the release branches, we immediately issue new security fix releases for each
+                       patched branch. The upgrade path exists before the details do.</p>
+                </div>
+
+                <div class="dstep is-us">
+                    <span class="dwho">Dotkernel</span>
+                    <h4>We publish the advisory</h4>
+                    <p>It details the vulnerability and the recommendations for end users to protect themselves. It
+                       is listed <a href="#advisories">at the bottom of this page</a> and goes out through our
+                       <a href="{{ url('app::feed') }}">feed</a>, which is present in the head of every page here.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Writing the report</span>
+                <h2>Three things, and we can start the same day</h2>
+                <p>A report with these three can be verified on the day it arrives. A report without them turns
+                   into a conversation before any work starts.</p>
+            </div>
+
+            <ol class="report-fields">
+                <li><strong>Component.</strong> Which package or packages are affected, and the version you tested
+                    against if you know it.</li>
+                <li><strong>Reproduction.</strong> How to reproduce the issue. A request, a payload or a short
+                    script says more than a paragraph.</li>
+                <li><strong>Impact.</strong> What an attacker gains, and what they need in order to get it -
+                    credentials, a role, a particular configuration.</li>
+            </ol>
+        </div>
+    </section>
+
+    <section style="background:var(--surface-2);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">Where to send it</span>
+                <h2>Two private channels, and two things they are not</h2>
+            </div>
+
+            <div class="channels">
+                <div class="channel">
+                    <h4>Email</h4>
+                    <p>Works for every Dotkernel project, including the ones with no Security tab entry.</p>
+                    <a class="btn btn-primary btn-sm" href="mailto:security@dotkernel.com">security@dotkernel.com</a>
+                </div>
+                <div class="channel">
+                    <h4>GitHub advisory</h4>
+                    <p>Some of our packages accept a private report through GitHub. On those repositories the
+                       <strong>Security</strong> tab carries a <strong>Report a vulnerability</strong> button, which
+                       opens a draft advisory only you and the maintainers can read. Open that tab on the repository
+                       you are reporting against to see whether it is offered.</p>
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/dotkernel/dot-user/security/advisories/new" target="_blank" rel="noopener">Example: dot-user</a>
+                </div>
+                <div class="channel is-no">
+                    <h4>Not a public issue</h4>
+                    <p>A vulnerability in an issue, a discussion or a pull request title is public the moment you
+                       submit it. Use one of the two above instead.</p>
+                </div>
+                <div class="channel is-no">
+                    <h4>Not out of scope</h4>
+                    <p>A package with no Security tab entry is still covered. It only means the report goes to the
+                       mailbox.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="advisories">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">{{ category ? category.name : 'Security' }}</span>
+                <h2>Published advisories and articles</h2>
+                <p>Most recent first. An advisory appears here once the patched releases are out, and in the
+                   <a href="{{ url('app::feed') }}">feed</a> at the same time.</p>
+            </div>
+
+            <div class="posts-grid">
+                {% for article in articles %}
+                    <a class="post-card"
+                       href="{{ url('page::blog-resource', {categorySlug: article.category.slug, slug: article.slug}) }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             style="width:20px;height:20px;color:var(--teal);" aria-hidden="true">
+                            <path d="M12 3l7 3v5c0 4.4-3 8.2-7 10-4-1.8-7-5.6-7-10V6l7-3z"/>
+                        </svg>
+                        <span class="post-card-kicker">{{ article.category.name }}</span>
+                        <h4>{{ article.title }}</h4>
+                        <p>{{ article.excerpt|length > 200 ? article.excerpt|slice(0, 200)|trim ~ '…' : article.excerpt }}</p>
+                        <span class="post-date">{{ article.author.name }} · {{ article.postDate|date('M d, Y') }}</span>
+                        <span class="read-more">Read more →</span>
+                    </a>
+                {% else %}
+                    <div class="card posts-empty">
+                        <p class="desc">No security advisories have been published yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if category and articles|length >= articleLimit %}
+                <div class="text-center mt-4">
+                    <a class="btn btn-ghost" href="{{ url('page::category-resource', {slug: category.slug}) }}">See more -></a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% endblock %}

@@ -3158,5 +3158,28 @@
                 "tags": []
             }
         ]
+    },
+    {
+        "name": "Security",
+        "slug": "security",
+        "isVisible": true,
+        "articles": [
+            {
+                "post_title": "Sample Security Advisory",
+                "post_slug": "sample-security-advisory",
+                "post_date": "2026-12-14 10:00:00",
+                "post_status": "published",
+                "author": {
+                    "display_name": "stefan",
+                    "github": "OStefan2001"
+                },
+                "isObsolete": false,
+                "isTwig": false,
+                "opengraph_img": null,
+                "excerpt": "A placeholder entry that shows the layout of a Dotkernel security advisory. It does not describe a real vulnerability. Replace it with the first published advisory.",
+                "tl_dr": "This is a placeholder article for the Security category. It describes no real vulnerability in any Dotkernel component. It exists so that the security page has something to list before the first advisory is published.",
+                "tags": []
+            }
+        ]
     }
 ]

@@ -19,6 +19,7 @@ use Light\App\Factory\GetFeedViewHandlerFactory;
 use Light\App\Factory\GetIndexViewHandlerFactory;
 use Light\App\Factory\GetMarkdownArticleHandlerFactory;
 use Light\App\Factory\GetPackagesViewHandlerFactory;
+use Light\App\Factory\GetSecurityViewHandlerFactory;
 use Light\App\Factory\GetSitemapViewHandlerFactory;
 use Light\App\Factory\GitHubClientFactory;
 use Light\App\Factory\LlmsFullGeneratorFactory;
@@ -32,6 +33,7 @@ use Light\App\Handler\GetFeedViewHandler;
 use Light\App\Handler\GetIndexViewHandler;
 use Light\App\Handler\GetMarkdownArticleHandler;
 use Light\App\Handler\GetPackagesViewHandler;
+use Light\App\Handler\GetSecurityViewHandler;
 use Light\App\Handler\GetSitemapViewHandler;
 use Light\App\Handler\PostCreateContactHandler;
 use Light\App\Resolver\EntityListenerResolver;
@@ -148,6 +150,7 @@ class ConfigProvider
                 GetMarkdownArticleHandler::class      => GetMarkdownArticleHandlerFactory::class,
                 GetSitemapViewHandler::class          => GetSitemapViewHandlerFactory::class,
                 GetPackagesViewHandler::class         => GetPackagesViewHandlerFactory::class,
+                GetSecurityViewHandler::class         => GetSecurityViewHandlerFactory::class,
                 GetCreateContactFormHandler::class    => AttributedServiceFactory::class,
                 PostCreateContactHandler::class       => AttributedServiceFactory::class,
                 ContactService::class                 => AttributedServiceFactory::class,

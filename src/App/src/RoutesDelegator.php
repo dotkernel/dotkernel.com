@@ -9,6 +9,7 @@ use Light\App\Handler\GetFeedViewHandler;
 use Light\App\Handler\GetIndexViewHandler;
 use Light\App\Handler\GetMarkdownArticleHandler;
 use Light\App\Handler\GetPackagesViewHandler;
+use Light\App\Handler\GetSecurityViewHandler;
 use Light\App\Handler\GetSitemapViewHandler;
 use Light\App\Handler\PostCreateContactHandler;
 use Mezzio\Application;
@@ -37,6 +38,12 @@ class RoutesDelegator
             '/dotkernel-packages-oss-lifecycle/',
             [GetPackagesViewHandler::class],
             GetPackagesViewHandler::TEMPLATE
+        );
+
+        $app->get(
+            '/security/',
+            [GetSecurityViewHandler::class],
+            GetSecurityViewHandler::TEMPLATE
         );
 
         return $app;
