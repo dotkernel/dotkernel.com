@@ -9,6 +9,7 @@ use Light\App\Handler\GetFeedViewHandler;
 use Light\App\Handler\GetIndexViewHandler;
 use Light\App\Handler\GetMarkdownArticleHandler;
 use Light\App\Handler\GetPackagesViewHandler;
+use Light\App\Handler\GetSecurityViewHandler;
 use Light\App\Handler\GetSitemapViewHandler;
 use Light\App\Handler\PostCreateContactHandler;
 use Mezzio\Application;
@@ -37,6 +38,14 @@ class RoutesDelegator
             '/dotkernel-packages-oss-lifecycle/',
             [GetPackagesViewHandler::class],
             GetPackagesViewHandler::TEMPLATE
+        );
+
+        // Route name kept as `page::…` for the same reason. Keep it out of `routes.page` in
+        // local.php: the page needs its own handler to list the security category articles.
+        $app->get(
+            '/security/',
+            [GetSecurityViewHandler::class],
+            GetSecurityViewHandler::TEMPLATE
         );
 
         return $app;
