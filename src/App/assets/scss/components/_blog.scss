@@ -213,23 +213,23 @@ $bp-tablet: 900px;
   }
 
   code {
-    font-family: var(--mono);
-    font-size: 0.9em;
+    font-family: var(--code-font);
+    font-size: 0.875em;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 4px;
-    padding: 2px 6px;
+    padding: 1px 5px;
   }
 
   pre {
-    font-family: var(--mono);
-    font-size: 14px;
-    line-height: 1.6;
+    font-family: var(--code-font);
+    font-size: 13.5px;
+    line-height: 1.45;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px 18px;
-    margin: 0 0 20px;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 0 0 18px;
     overflow-x: auto;
     color: var(--text);
 

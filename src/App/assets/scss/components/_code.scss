@@ -1,0 +1,85 @@
+.entry {
+  .code-box {
+    position: relative;
+    margin: 0 0 18px;
+
+    pre {
+      margin: 0;
+      padding-right: 40px;
+    }
+  }
+
+  pre code.hljs {
+    display: block;
+    background: none;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.copy-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s ease, color .15s ease, border-color .15s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+    border-color: var(--text-dim);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-red);
+    outline-offset: 2px;
+  }
+
+  .code-box:hover &,
+  &:focus-visible,
+  &[data-copied] {
+    opacity: 1;
+  }
+}
+
+.copy-button__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.copy-button__icon--done,
+.copy-button[data-copied] .copy-button__icon--copy {
+  display: none;
+}
+
+.copy-button[data-copied] {
+  color: var(--state-active);
+  border-color: var(--state-active);
+}
+
+.copy-button[data-copied] .copy-button__icon--done {
+  display: block;
+}
+
+@media (hover: none) {
+  .copy-button {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-button {
+    transition: none;
+  }
+}
