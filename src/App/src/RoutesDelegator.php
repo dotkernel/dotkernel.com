@@ -40,8 +40,6 @@ class RoutesDelegator
             GetPackagesViewHandler::TEMPLATE
         );
 
-        // Route name kept as `page::…` for the same reason. Keep it out of `routes.page` in
-        // local.php: the page needs its own handler to list the security category articles.
         $app->get(
             '/security/',
             [GetSecurityViewHandler::class],

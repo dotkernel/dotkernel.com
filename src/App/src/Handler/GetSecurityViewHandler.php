@@ -18,16 +18,8 @@ class GetSecurityViewHandler implements RequestHandlerInterface
 {
     public const string TEMPLATE = 'page::security';
 
-    /**
-     * Slug of the blog category whose articles the page lists at the bottom.
-     * Change this value if the category is seeded under a different slug.
-     */
     public const string CATEGORY_SLUG = 'security';
 
-    /**
-     * Articles listed at the bottom of the page. The page is not paginated: when the list comes
-     * back full, the template links to the category page for the rest.
-     */
     public const int ARTICLE_LIMIT = 3;
 
     public function __construct(
