@@ -3168,7 +3168,7 @@
                 "post_title": "Sample Security Advisory",
                 "post_slug": "sample-security-advisory",
                 "post_date": "2026-12-14 10:00:00",
-                "post_status": "published",
+                "post_status": "draft",
                 "author": {
                     "display_name": "stefan",
                     "github": "OStefan2001"
@@ -3178,6 +3178,22 @@
                 "opengraph_img": null,
                 "excerpt": "A placeholder entry that shows the layout of a Dotkernel security advisory. It does not describe a real vulnerability. Replace it with the first published advisory.",
                 "tl_dr": "This is a placeholder article for the Security category. It describes no real vulnerability in any Dotkernel component. It exists so that the security page has something to list before the first advisory is published.",
+                "tags": []
+            },
+            {
+                "post_title": "dot-user: PHP Object Injection Through the Remember-Me Cookie",
+                "post_slug": "dot-user-remember-me-cookie-object-injection",
+                "post_date": "2026-12-22 10:00:00",
+                "post_status": "published",
+                "author": {
+                    "display_name": "Florin Bidirean",
+                    "github": "bidi47"
+                },
+                "isObsolete": false,
+                "isTwig": false,
+                "opengraph_img": "/opengraph/article/twitter-card-dot-user-remember-me-cookie-object-injection.png",
+                "excerpt": "dot-user up to 2.9.3 deserializes the unsigned remember-me cookie with no class limit. An unauthenticated request can delete a writable file. Upgrade to 2.9.4.",
+                "tl_dr": "The AutoLogin middleware in dotkernel/dot-user passes the remember-me cookie to unserialize() with no class limit. The cookie has no signature, so a client can send any serialized value. In an application that uses this middleware, one unauthenticated request can delete a file that the PHP process can write. Upgrade to dotkernel/dot-user 2.9.4.",
                 "tags": []
             }
         ]
