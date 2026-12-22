@@ -25,6 +25,9 @@
         .dline:before { content: ""; flex: 1; height: 1px; background: var(--border); }
         .dline:after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
+        #advisories .posts-grid { grid-template-columns: 1fr; }
+        #advisories .post-card { border-left: 3px solid var(--brand-red); }
+
         .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
         .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; }
         .channel h4 { font-family: var(--mono); font-size: 14px; margin: 0 0 8px; color: var(--text); }
@@ -115,6 +118,38 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <section id="advisories" style="background:var(--surface-2);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">{{ category ? category.name : 'Security' }}</span>
+                <h2>Published advisories and articles</h2>
+                <p>Most recent first. An advisory appears here once the patched releases are out, and in the
+                    <a href="{{ url('app::feed') }}">feed</a> at the same time.</p>
+            </div>
+
+            <div class="posts-grid">
+                {% for article in articles %}
+                    <a class="post-card"
+                       href="{{ url('page::blog-resource', {categorySlug: article.category.slug, slug: article.slug}) }}">
+                        <h4>{{ article.title }}</h4>
+                        <p>{{ article.excerpt|length > 200 ? article.excerpt|slice(0, 200)|trim ~ '…' : article.excerpt }}</p>
+                        <span class="post-date">{{ article.postDate|date('M d, Y') }}</span>
+                    </a>
+                {% else %}
+                    <div class="card posts-empty">
+                        <p class="desc">No security advisories have been published yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if category and articles|length >= articleLimit %}
+                <div class="text-center mt-4">
+                    <a class="btn btn-ghost" href="{{ url('page::category-resource', {slug: category.slug}) }}">See more -></a>
+                </div>
+            {% endif %}
         </div>
     </section>
 
@@ -262,44 +297,6 @@
                        mailbox.</p>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <section id="advisories">
-        <div class="wrap">
-            <div class="section-head">
-                <span class="eyebrow">{{ category ? category.name : 'Security' }}</span>
-                <h2>Published advisories and articles</h2>
-                <p>Most recent first. An advisory appears here once the patched releases are out, and in the
-                   <a href="{{ url('app::feed') }}">feed</a> at the same time.</p>
-            </div>
-
-            <div class="posts-grid">
-                {% for article in articles %}
-                    <a class="post-card"
-                       href="{{ url('page::blog-resource', {categorySlug: article.category.slug, slug: article.slug}) }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                             style="width:20px;height:20px;color:var(--teal);" aria-hidden="true">
-                            <path d="M12 3l7 3v5c0 4.4-3 8.2-7 10-4-1.8-7-5.6-7-10V6l7-3z"/>
-                        </svg>
-                        <span class="post-card-kicker">{{ article.category.name }}</span>
-                        <h4>{{ article.title }}</h4>
-                        <p>{{ article.excerpt|length > 200 ? article.excerpt|slice(0, 200)|trim ~ '…' : article.excerpt }}</p>
-                        <span class="post-date">{{ article.author.name }} · {{ article.postDate|date('M d, Y') }}</span>
-                        <span class="read-more">Read more →</span>
-                    </a>
-                {% else %}
-                    <div class="card posts-empty">
-                        <p class="desc">No security advisories have been published yet.</p>
-                    </div>
-                {% endfor %}
-            </div>
-
-            {% if category and articles|length >= articleLimit %}
-                <div class="text-center mt-4">
-                    <a class="btn btn-ghost" href="{{ url('page::category-resource', {slug: category.slug}) }}">See more -></a>
-                </div>
-            {% endif %}
         </div>
     </section>
 
