@@ -2026,6 +2026,21 @@
                 "excerpt": "How to wire twig/markdown-extra with league/commonmark so a Twig application converts Markdown files to HTML on every request, instead of pre-compiling pages at build time.",
                 "tl_dr": "twig/markdown-extra adds a markdown_to_html filter to Twig but ships no Markdown parser itself — you provide one through a RuntimeLoaderInterface factory.\nWire MarkdownExtension and a MarkdownRuntime (backed by league/commonmark's GithubFlavoredMarkdownConverter) into your container, register the extension with Twig, then call {{ someMarkdownString|markdown_to_html }} in any template.\nBecause the conversion runs inside the request/response cycle rather than at build time, the source .md file can be read from disk, edited, or swapped right up until the moment a request asks for it — no build step, no cache to invalidate by hand.",
                 "tags": []
+            },
+            {
+                "post_title": "Fixing the Doctrine ORM Second Level Cache Error",
+                "post_date": "2026-11-20 00:00:00",
+                "post_status": "published",
+                "author": {
+                    "display_name": "Florin Bidirean",
+                    "github": "bidi47"
+                },
+                "isObsolete": false,
+                "isTwig": false,
+                "opengraph_img": "/opengraph/article/twitter-card-fix-second-level-cache-error-in-dotkernel.png",
+                "excerpt": "The release of Doctrine ORM 3.8 introduces a new package requirement that causes Dotkernel API and Admin installs to fail. Learn why this happens and how to disable the cache or opt back in.",
+                "tl_dr": "Doctrine ORM 3.8 requires an extra package before the second level cache can be enabled. Why Dotkernel API and Admin fail with a ServiceNotCreatedException after updating, and how to disable the cache or opt back in.",
+                "tags": []
             }
         ]
     },
@@ -3140,6 +3155,45 @@
                 "opengraph_img": "/opengraph/article/twitter-card-dotkernel-vs-lumen-vs-slim.png",
                 "excerpt": "Choosing a lightweight PHP framework for a microservice is less about which option is smallest and more about which complexity you want to own. This article compares Dotkernel API, Slim 4, and Lumen, looking at various features and tradeoffs.",
                 "tl_dr": "Dotkernel API, Slim 4, and Lumen take very different approaches to building lightweight PHP microservices. Explore how they compare in terms of simplicity, authentication, authorization, database support, operational tooling, dependency management, and long-term maintainability—and understand why the right choice depends on whether you need a genuinely minimal service or an authenticated API designed to evolve over time.",
+                "tags": []
+            }
+        ]
+    },
+    {
+        "name": "Security",
+        "slug": "security",
+        "isVisible": true,
+        "articles": [
+            {
+                "post_title": "Sample Security Advisory",
+                "post_slug": "sample-security-advisory",
+                "post_date": "2026-12-14 10:00:00",
+                "post_status": "draft",
+                "author": {
+                    "display_name": "stefan",
+                    "github": "OStefan2001"
+                },
+                "isObsolete": false,
+                "isTwig": false,
+                "opengraph_img": null,
+                "excerpt": "A placeholder entry that shows the layout of a Dotkernel security advisory. It does not describe a real vulnerability. Replace it with the first published advisory.",
+                "tl_dr": "This is a placeholder article for the Security category. It describes no real vulnerability in any Dotkernel component. It exists so that the security page has something to list before the first advisory is published.",
+                "tags": []
+            },
+            {
+                "post_title": "dot-user: PHP Object Injection Through the Remember-Me Cookie",
+                "post_slug": "dk-2026-01",
+                "post_date": "2026-12-22 10:00:00",
+                "post_status": "published",
+                "author": {
+                    "display_name": "Florin Bidirean",
+                    "github": "bidi47"
+                },
+                "isObsolete": false,
+                "isTwig": false,
+                "opengraph_img": "/opengraph/article/twitter-card-dot-user-remember-me-cookie-object-injection.png",
+                "excerpt": "dot-user up to 2.9.3 deserializes the unsigned remember-me cookie with no class limit. An unauthenticated request can delete a writable file. Upgrade to 2.9.4.",
+                "tl_dr": "The AutoLogin middleware in dotkernel/dot-user passes the remember-me cookie to unserialize() with no class limit. The cookie has no signature, so a client can send any serialized value. In an application that uses this middleware, one unauthenticated request can delete a file that the PHP process can write. Upgrade to dotkernel/dot-user 2.9.4.",
                 "tags": []
             }
         ]

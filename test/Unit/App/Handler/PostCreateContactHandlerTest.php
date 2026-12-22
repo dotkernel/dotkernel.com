@@ -210,7 +210,7 @@ class PostCreateContactHandlerTest extends TestCase
         $response = $handler->handle($request);
 
         $this->assertInstanceOf(HtmlResponse::class, $response);
-        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(503, $response->getStatusCode());
     }
 
     /**

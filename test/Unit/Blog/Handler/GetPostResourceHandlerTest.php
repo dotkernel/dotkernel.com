@@ -18,6 +18,8 @@ use LightTest\Unit\UnitTest;
 use Mezzio\Template\TemplateRendererInterface;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Http\Message\ResponseInterface;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
 
 use function file_put_contents;
 use function sys_get_temp_dir;
@@ -65,10 +67,13 @@ class GetPostResourceHandlerTest extends UnitTest
     /**
      * @throws Exception
      */
-    public function testHandleReturnsTheMarkdownFileWhenAcceptRequestsIt(): void
+    public function testHandleReturnsTheMarkdownFileForAPublishedPostWhenAcceptRequestsIt(): void
     {
         $markdownFile = sys_get_temp_dir() . '/' . uniqid('dk-article-', true) . '.md';
         file_put_contents($markdownFile, '# A slug');
+
+        $article = $this->createStub(Post::class);
+        $article->method('getStatus')->willReturn(PostStatusEnum::Published);
 
         $blogService = $this->createMock(BlogServiceInterface::class);
         $blogService
@@ -77,10 +82,12 @@ class GetPostResourceHandlerTest extends UnitTest
             ->with('a-category', 'a-slug')
             ->willReturn($markdownFile);
 
-        $postRepository     = $this->createMock(PostRepository::class);
-        $categoryRepository = $this->createMock(CategoryRepository::class);
-        $postRepository->expects($this->never())->method('getArticleResource');
-        $categoryRepository->expects($this->never())->method('getCategories');
+        $postRepository = $this->createMock(PostRepository::class);
+        $postRepository->expects($this->once())->method('getArticleResource')->willReturn($article);
+        $postRepository->expects($this->never())->method('getAdjacentPosts');
+
+        $categoryRepository = $this->createStub(CategoryRepository::class);
+        $categoryRepository->method('getCategories')->willReturn([]);
 
         $handler = new GetPostResourceHandler(
             $this->createStub(TemplateRendererInterface::class),
@@ -96,11 +103,74 @@ class GetPostResourceHandlerTest extends UnitTest
                 ->withHeader('Accept', 'text/markdown')
         );
 
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertStringContainsString('text/markdown', $response->getHeaderLine('Content-Type'));
-        $this->assertSame('# A slug', (string) $response->getBody());
-
         unlink($markdownFile);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('text/markdown; charset=utf-8', $response->getHeaderLine('Content-Type'));
+        $this->assertSame('Accept', $response->getHeaderLine('Vary'));
+        $this->assertSame('# A slug', (string) $response->getBody());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testHandleReturnsNotFoundForADraftPostWhenAcceptRequestsMarkdown(): void
+    {
+        $article = $this->createStub(Post::class);
+        $article->method('getStatus')->willReturn(PostStatusEnum::Draft);
+
+        $postRepository = $this->createStub(PostRepository::class);
+        $postRepository->method('getArticleResource')->willReturn($article);
+
+        $categoryRepository = $this->createStub(CategoryRepository::class);
+        $categoryRepository->method('getCategories')->willReturn([]);
+
+        $blogService = $this->createMock(BlogServiceInterface::class);
+        $blogService->expects($this->never())->method('resolveMarkdownFilePath');
+        $blogService->expects($this->once())->method('notFound')
+            ->willReturn(new HtmlResponse('<html lang="en"></html>', StatusCodeInterface::STATUS_NOT_FOUND));
+
+        $handler = new GetPostResourceHandler(
+            $this->createStub(TemplateRendererInterface::class),
+            $postRepository,
+            $categoryRepository,
+            $blogService,
+        );
+
+        $response = $handler->handle(
+            (new ServerRequest())
+                ->withAttribute('slug', 'a-slug')
+                ->withAttribute('categorySlug', 'a-category')
+                ->withHeader('Accept', 'text/markdown')
+        );
+
+        $this->assertSame(404, $response->getStatusCode());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testHandleReturnsNotFoundWhenTheTwigTemplateOfThePostIsMissing(): void
+    {
+        $template = $this->createStub(TemplateRendererInterface::class);
+        $template->method('render')->willThrowException(new LoaderError('Unable to find template.'));
+
+        $response = $this->handleTwigPost($template);
+
+        $this->assertSame(404, $response->getStatusCode());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testHandleLetsOtherRenderErrorsReachTheErrorHandler(): void
+    {
+        $template = $this->createStub(TemplateRendererInterface::class);
+        $template->method('render')->willThrowException(new RuntimeError('Variable "x" does not exist.'));
+
+        $this->expectException(RuntimeError::class);
+
+        $this->handleTwigPost($template);
     }
 
     /**
@@ -149,6 +219,7 @@ class GetPostResourceHandlerTest extends UnitTest
         $response = $handler->handle($request);
 
         $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('Accept', $response->getHeaderLine('Vary'));
     }
 
     /**
@@ -193,6 +264,33 @@ class GetPostResourceHandlerTest extends UnitTest
         $this->assertSame(200, $response->getStatusCode());
 
         unlink($markdownFile);
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function handleTwigPost(TemplateRendererInterface $template): ResponseInterface
+    {
+        $article = $this->createStub(Post::class);
+        $article->method('getStatus')->willReturn(PostStatusEnum::Published);
+        $article->method('isTwig')->willReturn(true);
+
+        $postRepository = $this->createStub(PostRepository::class);
+        $postRepository->method('getArticleResource')->willReturn($article);
+        $postRepository->method('getAdjacentPosts')->willReturn(['previous' => null, 'next' => null]);
+
+        $categoryRepository = $this->createStub(CategoryRepository::class);
+        $categoryRepository->method('getCategories')->willReturn([]);
+
+        $blogService = $this->createStub(BlogServiceInterface::class);
+        $blogService->method('notFound')
+            ->willReturn(new HtmlResponse('<html lang="en"></html>', StatusCodeInterface::STATUS_NOT_FOUND));
+
+        $handler = new GetPostResourceHandler($template, $postRepository, $categoryRepository, $blogService);
+
+        return $handler->handle(
+            (new ServerRequest())->withAttribute('slug', 'a-slug')->withAttribute('categorySlug', 'a-category')
+        );
     }
 
     /**

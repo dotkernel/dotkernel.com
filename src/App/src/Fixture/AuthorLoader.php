@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Fixture;
 
-use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\AbstractFixture;
 use Doctrine\Persistence\ObjectManager;
 use Light\Blog\Entity\Author;
 use Light\Blog\Entity\Post;
@@ -19,7 +19,7 @@ use function trim;
 
 use const ENT_QUOTES;
 
-class AuthorLoader extends Fixture
+class AuthorLoader extends AbstractFixture
 {
     public function load(ObjectManager $manager): void
     {

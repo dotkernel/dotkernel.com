@@ -3,4 +3,5 @@
 *.jpg binary
 *.jpeg binary
 *.svg binary
+*.woff2 binary
 *.md diff=markdown

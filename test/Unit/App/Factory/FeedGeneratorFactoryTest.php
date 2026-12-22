@@ -11,6 +11,7 @@ use LightTest\Unit\UnitTest;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
+use RuntimeException;
 
 class FeedGeneratorFactoryTest extends UnitTest
 {
@@ -70,9 +71,22 @@ class FeedGeneratorFactoryTest extends UnitTest
     }
 
     /**
-     * @param array<string, mixed> $config
+     * `realpath()` gives false for an output file that does not exist yet.
+     *
      * @throws Exception
      */
+    public function testInvokeNamesTheConfigKeyWhenThePathIsNotAString(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Config key "feed.path" must be a non-empty string.');
+
+        (new FeedGeneratorFactory())($this->createContainer(['feed' => ['path' => false]]));
+    }
+
+        /**
+         * @param array<string, mixed> $config
+         * @throws Exception
+         */
     private function createContainer(array $config): ContainerInterface
     {
         $container = $this->createStub(ContainerInterface::class);

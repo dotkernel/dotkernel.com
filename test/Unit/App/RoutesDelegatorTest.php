@@ -19,6 +19,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Psr\Http\Server\MiddlewareInterface;
 use RKA\Middleware\IpAddress;
 
 class RoutesDelegatorTest extends UnitTest
@@ -39,12 +40,12 @@ class RoutesDelegatorTest extends UnitTest
         $app->method('get')->willReturnCallback(function (string $uri, mixed $handler, ?string $name = null) {
             $this->registeredRoutes[$uri] = ['handler' => $handler, 'name' => $name];
 
-            return $this->createStub(Route::class);
+            return new Route('/', $this->createStub(MiddlewareInterface::class), ['GET'], $name);
         });
         $app->method('post')->willReturnCallback(function (string $uri, mixed $handler, ?string $name = null) {
             $this->registeredRoutes['POST ' . $uri] = ['handler' => $handler, 'name' => $name];
 
-            return $this->createStub(Route::class);
+            return new Route('/', $this->createStub(MiddlewareInterface::class), ['POST'], $name);
         });
 
         $application = (new RoutesDelegator())($container, '', fn () => $app);

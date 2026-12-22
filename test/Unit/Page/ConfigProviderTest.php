@@ -22,7 +22,7 @@ class ConfigProviderTest extends UnitTest
      */
     protected array $config = [];
 
-    protected function setup(): void
+    protected function setUp(): void
     {
         parent::setUp();
 

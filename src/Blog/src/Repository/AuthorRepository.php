@@ -14,18 +14,6 @@ class AuthorRepository extends AbstractRepository
     /**
      * @return array<Author>
      */
-    public function getAuthor(): array
-    {
-        $qb = $this->getQueryBuilder()
-            ->select('author')
-            ->from(Author::class, 'author');
-
-        return $qb->getQuery()->getResult();
-    }
-
-    /**
-     * @return array<Author>
-     */
     public function getAuthorsWithPublishedPosts(): array
     {
         $publishedAuthorIds = $this->getQueryBuilder()

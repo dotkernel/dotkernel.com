@@ -34,8 +34,11 @@ use const DIRECTORY_SEPARATOR;
 
 class SitemapGeneratorTest extends UnitTest
 {
-    /** Homepage, /blog/, /categories/, /authors/ and the packages-lifecycle page are always present. */
-    private const FIXED_URL_COUNT = 6;
+    /**
+     * Homepage, /blog/, /categories/, /authors/, the packages-lifecycle page, /contact/ and
+     * /security/ are always present.
+     */
+    private const FIXED_URL_COUNT = 7;
 
     private string $sitemapFile;
 
@@ -93,6 +96,7 @@ class SitemapGeneratorTest extends UnitTest
             (string) $urls[4]->loc
         );
         $this->assertSame('https://example.test/contact/', (string) $urls[5]->loc);
+        $this->assertSame('https://example.test/security/', (string) $urls[6]->loc);
         $this->assertCount(0, $urls[0]->lastmod);
     }
 

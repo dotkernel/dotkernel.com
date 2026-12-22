@@ -106,8 +106,6 @@ class Category extends AbstractEntity
             'name'      => $this->name,
             'isVisible' => $this->isVisible,
             'slug'      => $this->slug,
-            'postCount' => $this->posts->count(),
-            'posts'     => $this->posts->map(fn (Post $post) => $post->getArrayCopy())->toArray(),
         ];
     }
 }

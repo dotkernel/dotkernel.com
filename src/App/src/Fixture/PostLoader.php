@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Light\App\Fixture;
 
 use DateTimeImmutable;
-use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\AbstractFixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Light\Blog\Entity\Author;
@@ -23,7 +23,7 @@ use function trim;
 
 use const ENT_QUOTES;
 
-class PostLoader extends Fixture implements DependentFixtureInterface
+class PostLoader extends AbstractFixture implements DependentFixtureInterface
 {
     public function load(ObjectManager $manager): void
     {

@@ -12,7 +12,6 @@ use Mezzio\Template\TemplateRendererInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Throwable;
 
 class GetCategoryResourceHandler implements RequestHandlerInterface
 {
@@ -25,7 +24,7 @@ class GetCategoryResourceHandler implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $categorySlug = $request->getAttribute('slug');
+        $categorySlug = (string) $request->getAttribute('slug', '');
         $categories   = $this->categoryRepository->getCategories();
         $category     = $this->categoryRepository->getCategoryResource($categorySlug);
         if ($category === null) {
@@ -41,18 +40,15 @@ class GetCategoryResourceHandler implements RequestHandlerInterface
             $params
         );
 
-        try {
-            $html = $this->template->render(
+        return new HtmlResponse(
+            $this->template->render(
                 'page::category-resource',
                 [
                     'categories' => $categories,
                     'category'   => $category,
                     'data'       => $data,
                 ]
-            );
-            return new HtmlResponse($html);
-        } catch (Throwable $e) {
-            return $this->blogService->notFound($categories);
-        }
+            )
+        );
     }
 }

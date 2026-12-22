@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Light\App\Factory;
 
 use Light\App\Handler\GetIndexViewHandler;
+use Light\App\Helper\ConfigValue;
 use Light\Blog\Repository\PostRepository;
 use Mezzio\Template\TemplateRendererInterface;
 use Psr\Container\ContainerExceptionInterface;
@@ -28,6 +29,10 @@ class GetIndexViewHandlerFactory
 
         $config = $container->get('config');
 
-        return new GetIndexViewHandler($template, $postRepository, $config['llms']['pagesDir']);
+        return new GetIndexViewHandler(
+            $template,
+            $postRepository,
+            ConfigValue::optionalString($config, 'llms', 'pagesDir'),
+        );
     }
 }

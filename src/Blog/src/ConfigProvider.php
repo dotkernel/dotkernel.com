@@ -36,7 +36,7 @@ use Mezzio\Application;
 class ConfigProvider
 {
     /**
-    @return array{
+     * @return array{
      *     dependencies: array<mixed>,
      *     templates: array<mixed>,
      * }
@@ -86,7 +86,7 @@ class ConfigProvider
     }
 
     /**
-    @return array{
+     * @return array{
      *     driver: array<mixed>,
      *     types: array<mixed>,
      * }

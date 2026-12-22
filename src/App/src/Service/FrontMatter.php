@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Light\App\Service;
 
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
+use function is_array;
+use function is_string;
 use function preg_match;
 use function trim;
 
@@ -23,9 +26,23 @@ final class FrontMatter
             return ['meta' => [], 'body' => trim($raw)];
         }
 
-        /** @var array<string, mixed> $meta */
-        $meta = Yaml::parse($matches[1]) ?? [];
+        // Authors write the front matter by hand. Invalid YAML, or YAML that is not a map,
+        // gives no metadata: the page still renders, with the defaults from the database.
+        try {
+            $meta = Yaml::parse($matches[1]);
+        } catch (ParseException) {
+            $meta = null;
+        }
 
-        return ['meta' => $meta, 'body' => trim($matches[2])];
+        $fields = [];
+        if (is_array($meta)) {
+            foreach ($meta as $key => $value) {
+                if (is_string($key)) {
+                    $fields[$key] = $value;
+                }
+            }
+        }
+
+        return ['meta' => $fields, 'body' => trim($matches[2])];
     }
 }

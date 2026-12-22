@@ -8,19 +8,26 @@ use Doctrine\ORM\Tools\Pagination\Paginator as DoctrinePaginator;
 
 use function array_key_exists;
 use function ceil;
+use function filter_var;
 use function in_array;
-use function is_numeric;
+use function intdiv;
 use function is_string;
 use function max;
 use function min;
 use function range;
 use function strlen;
 
+use const FILTER_VALIDATE_INT;
+
 /**
  * @template T
  */
 class Paginator
 {
+    public const DEFAULT_LIMIT = 10;
+    public const MAX_LIMIT     = 100;
+    public const MAX_PAGE      = 10_000;
+
     /**
      * @param array<non-empty-string, mixed> $params
      * @param non-empty-string $sort
@@ -36,7 +43,7 @@ class Paginator
     public static function getParams(array $params, string $sort, string $dir = 'desc'): array
     {
         $offset = 0;
-        $limit  = 10;
+        $limit  = self::DEFAULT_LIMIT;
         $page   = 1;
 
         if (array_key_exists('sort', $params) && is_string($params['sort']) && strlen($params['sort']) > 0) {
@@ -57,17 +64,20 @@ class Paginator
             ];
         }
 
-        if (array_key_exists('limit', $params) && is_numeric($params['limit']) && $params['limit'] > 0) {
-            $limit = (int) $params['limit'];
+        // Query values come from visitors: accept only whole numbers in a bounded range,
+        // so that a value like `0.5` or `1e30` cannot reach a division or the database.
+        $limit = self::intInRange($params['limit'] ?? null, self::MAX_LIMIT) ?? $limit;
+
+        $requestedOffset = self::intInRange($params['offset'] ?? null, (self::MAX_PAGE - 1) * self::MAX_LIMIT);
+        if ($requestedOffset !== null) {
+            $offset = $requestedOffset;
+            // Round up, as wrapper() does for currentPage: offset 5 with limit 10 is on page 2.
+            $page = intdiv($offset + $limit - 1, $limit) + 1;
         }
 
-        if (array_key_exists('offset', $params) && is_numeric($params['offset']) && $params['offset'] > 0) {
-            $offset = (int) $params['offset'];
-            $page   = ($offset + $limit) / $limit;
-        }
-
-        if (array_key_exists('page', $params) && is_numeric($params['page']) && $params['page'] > 0) {
-            $page   = (int) $params['page'];
+        $requestedPage = self::intInRange($params['page'] ?? null, self::MAX_PAGE);
+        if ($requestedPage !== null) {
+            $page   = $requestedPage;
             $offset = ($page - 1) * $limit;
         }
 
@@ -100,7 +110,7 @@ class Paginator
             : $params['firstPage'];
         $params['isOutOfBounds']   = $params['currentPage'] > $params['lastPage'];
         $params['nextPage']        = min($params['currentPage'] + 1, $params['lastPage']);
-        $params['isFirstPage']     = $params['page'] === $params['firstPage'];
+        $params['isFirstPage']     = $params['currentPage'] === $params['firstPage'];
         $params['isLastPage']      = $params['currentPage'] === $params['lastPage'];
         $params['hasPreviousPage'] = $params['currentPage'] > $params['firstPage'];
         $params['hasNextPage']     = $params['currentPage'] < $params['lastPage'];
@@ -140,5 +150,19 @@ class Paginator
         ];
 
         return $params;
+    }
+
+    /**
+     * @return positive-int|null The value as an int from 1 to $max, or null for anything else.
+     */
+    private static function intInRange(mixed $value, int $max): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $int = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);
+
+        return $int === false ? null : $int;
     }
 }

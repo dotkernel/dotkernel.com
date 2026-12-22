@@ -11,6 +11,7 @@ use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
 use Dot\Cache\Adapter\ArrayAdapter;
 use Dot\Cache\Adapter\FilesystemAdapter;
 use Dot\DependencyInjection\Factory\AttributedServiceFactory;
+use Dot\Log\Factory\LoggerFactory;
 use Light\App\DBAL\Types\UuidType;
 use Light\App\Factory\EntityListenerResolverFactory;
 use Light\App\Factory\FeedGeneratorFactory;
@@ -18,6 +19,7 @@ use Light\App\Factory\GetFeedViewHandlerFactory;
 use Light\App\Factory\GetIndexViewHandlerFactory;
 use Light\App\Factory\GetMarkdownArticleHandlerFactory;
 use Light\App\Factory\GetPackagesViewHandlerFactory;
+use Light\App\Factory\GetSecurityViewHandlerFactory;
 use Light\App\Factory\GetSitemapViewHandlerFactory;
 use Light\App\Factory\GitHubClientFactory;
 use Light\App\Factory\LlmsFullGeneratorFactory;
@@ -31,6 +33,7 @@ use Light\App\Handler\GetFeedViewHandler;
 use Light\App\Handler\GetIndexViewHandler;
 use Light\App\Handler\GetMarkdownArticleHandler;
 use Light\App\Handler\GetPackagesViewHandler;
+use Light\App\Handler\GetSecurityViewHandler;
 use Light\App\Handler\GetSitemapViewHandler;
 use Light\App\Handler\PostCreateContactHandler;
 use Light\App\Resolver\EntityListenerResolver;
@@ -139,6 +142,7 @@ class ConfigProvider
                 ],
             ],
             'factories'  => [
+                'dot-log.default_logger'              => LoggerFactory::class,
                 'doctrine.entity_manager.orm_default' => EntityManagerFactory::class,
                 EntityListenerResolver::class         => EntityListenerResolverFactory::class,
                 GetIndexViewHandler::class            => GetIndexViewHandlerFactory::class,
@@ -146,6 +150,7 @@ class ConfigProvider
                 GetMarkdownArticleHandler::class      => GetMarkdownArticleHandlerFactory::class,
                 GetSitemapViewHandler::class          => GetSitemapViewHandlerFactory::class,
                 GetPackagesViewHandler::class         => GetPackagesViewHandlerFactory::class,
+                GetSecurityViewHandler::class         => GetSecurityViewHandlerFactory::class,
                 GetCreateContactFormHandler::class    => AttributedServiceFactory::class,
                 PostCreateContactHandler::class       => AttributedServiceFactory::class,
                 ContactService::class                 => AttributedServiceFactory::class,

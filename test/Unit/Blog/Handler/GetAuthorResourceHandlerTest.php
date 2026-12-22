@@ -45,7 +45,7 @@ class GetAuthorResourceHandlerTest extends UnitTest
         $categoryRepository->expects($this->once())->method('getCategories')->willReturn($categories);
 
         $postRepository = $this->createMock(PostRepository::class);
-        $postRepository->expects($this->exactly(2))->method('getArticleByAuthor')->willReturn($paginator);
+        $postRepository->expects($this->once())->method('getArticleByAuthor')->willReturn($paginator);
 
         $template = $this->createMock(TemplateRendererInterface::class);
         $template->expects($this->once())->method('render')

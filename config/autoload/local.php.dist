@@ -50,22 +50,35 @@ return [
     'application' => $app,
     'databases'   => $databases,
     'doctrine'    => [
-        'connection' => [
+        'connection'    => [
             'orm_default' => [
                 'params' => $databases['default'],
             ],
         ],
+        'configuration' => [
+            'orm_default' => [
+                /**
+                 * Keep the second-level cache off. The global config turns it on.
+                 * Starting with doctrine/orm 3.8, the cache needs the
+                 * doctrine/orm-plugin-second-level-cache package. This project requires it.
+                 * To turn the cache on, set 'enabled' to true.
+                 */
+                'second_level_cache' => [
+                    'enabled' => false,
+                ],
+            ],
+        ],
     ],
     'feed'        => [
-        'path' => realpath(__DIR__ . '/../../public/feed.xml'),
+        'path' => __DIR__ . '/../../public/feed.xml',
     ],
     'llms'        => [
         'sourceDir'  => realpath(__DIR__ . '/../../public/md-articles'),
-        'outputFile' => realpath(__DIR__ . '/../../public/llms-full.txt'),
+        'outputFile' => __DIR__ . '/../../public/llms-full.txt',
         // Markdown versions of the static pages, appended after the articles. Optional.
         'pagesDir' => realpath(__DIR__ . '/../../public'),
         // Short, categorized index of the blog, written by bin/generate-llms.
-        'indexFile' => realpath(__DIR__ . '/../../public/llms.txt'),
+        'indexFile' => __DIR__ . '/../../public/llms.txt',
     ],
     /**
      * Credentials for `bin/generate-packages`. Reading public repositories needs no token
@@ -77,11 +90,11 @@ return [
         'authBearer'     => '',
         'repoResultFile' => date('Ymd') . "-$org-repos" . '.json',
         'propResultFile' => date('Ymd') . "-$org-prop" . '.json',
-        'cachePath'      => realpath(__DIR__ . "/../../data/cache/package-info"),
+        'cachePath'      => __DIR__ . '/../../data/cache/package-info',
         'org'            => $org,
     ],
     'sitemap'   => [
-        'path' => realpath(__DIR__ . '/../../public/sitemap.xml'),
+        'path' => __DIR__ . '/../../public/sitemap.xml',
     ],
     'turnstile' => [
         'site_key'   => '1x00000000000000000000AA',

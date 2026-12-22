@@ -8,6 +8,7 @@ use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator as DoctrinePaginator;
 use Light\App\Helper\Paginator;
 use LightTest\Unit\UnitTest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Exception;
 
 class PaginatorTest extends UnitTest
@@ -92,11 +93,91 @@ class PaginatorTest extends UnitTest
      * The implementation does not round the derived page, so an offset that is not a multiple
      * of the limit produces a fractional page.
      */
-    public function testGetParamsProducesAFractionalPageForAnUnevenOffset(): void
+    public function testGetParamsRoundsThePageUpForAnUnevenOffset(): void
     {
         $result = Paginator::getParams(['limit' => 10, 'offset' => 5], 'title');
 
-        $this->assertSame(1.5, $result['page']);
+        $this->assertSame(2, $result['page']);
+        $this->assertSame(5, $result['offset']);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidLimitProvider(): iterable
+    {
+        yield 'fraction below one' => ['0.5'];
+        yield 'fraction above one' => ['2.5'];
+        yield 'exponent' => ['1e3'];
+        yield 'above the maximum' => [(string) (Paginator::MAX_LIMIT + 1)];
+        yield 'huge' => ['1000000000'];
+        yield 'text' => ['ten'];
+        yield 'array' => [['10']];
+    }
+
+    #[DataProvider('invalidLimitProvider')]
+    public function testGetParamsUsesTheDefaultLimitForAnInvalidLimit(mixed $limit): void
+    {
+        $result = Paginator::getParams(['limit' => $limit], 'title');
+
+        $this->assertSame(Paginator::DEFAULT_LIMIT, $result['limit']);
+    }
+
+    public function testGetParamsAcceptsTheMaximumLimit(): void
+    {
+        $result = Paginator::getParams(['limit' => (string) Paginator::MAX_LIMIT], 'title');
+
+        $this->assertSame(Paginator::MAX_LIMIT, $result['limit']);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidPageProvider(): iterable
+    {
+        yield 'exponent' => ['1e30'];
+        yield 'beyond PHP_INT_MAX' => ['99999999999999999999'];
+        yield 'above the maximum' => [(string) (Paginator::MAX_PAGE + 1)];
+        yield 'fraction' => ['1.5'];
+    }
+
+    #[DataProvider('invalidPageProvider')]
+    public function testGetParamsUsesTheFirstPageForAnInvalidPage(mixed $page): void
+    {
+        $result = Paginator::getParams(['page' => $page], 'title');
+
+        $this->assertSame(1, $result['page']);
+        $this->assertSame(0, $result['offset']);
+    }
+
+    public function testGetParamsIgnoresAnOffsetBeyondTheLastAllowedPage(): void
+    {
+        $result = Paginator::getParams(['offset' => '1e30'], 'title');
+
+        $this->assertSame(0, $result['offset']);
+        $this->assertSame(1, $result['page']);
+    }
+
+    public function testGetParamsAlwaysReturnsIntegers(): void
+    {
+        $result = Paginator::getParams(['limit' => '0.5', 'offset' => '3', 'page' => '2'], 'title');
+
+        $this->assertIsInt($result['limit']);
+        $this->assertIsInt($result['offset']);
+        $this->assertIsInt($result['page']);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testWrapperIsNotOnTheFirstPageForAnUnevenOffset(): void
+    {
+        $params = Paginator::getParams(['limit' => 10, 'offset' => 5], 'title');
+        $result = Paginator::wrapper($this->createPaginator(30, []), $params);
+
+        $this->assertSame(2, $result['currentPage']);
+        $this->assertFalse($result['isFirstPage']);
+        $this->assertTrue($result['hasPreviousPage']);
     }
 
     public function testGetParamsIgnoresANonPositiveOffset(): void

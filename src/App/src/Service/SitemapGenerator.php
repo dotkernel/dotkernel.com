@@ -17,7 +17,7 @@ use function sprintf;
 
 class SitemapGenerator
 {
-    public const CONTENT_TYPE = 'application/rss+xml; charset=UTF-8';
+    public const CONTENT_TYPE = 'application/xml; charset=UTF-8';
 
     private const SITEMAP_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
@@ -72,6 +72,9 @@ class SitemapGenerator
         $count++;
 
         $this->appendUrl($dom, $urlset, $this->baseUrl . '/contact/');
+        $count++;
+
+        $this->appendUrl($dom, $urlset, $this->baseUrl . '/security/');
         $count++;
 
         foreach ($this->pageRoutes as $routeUri) {

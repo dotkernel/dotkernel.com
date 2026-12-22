@@ -7,6 +7,7 @@ namespace Light\Blog\Handler;
 use Fig\Http\Message\StatusCodeInterface;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\TextResponse;
+use Light\App\Helper\MarkdownNegotiation;
 use Light\App\Service\ArticleBodyCleaner;
 use Light\App\Service\FaqExtractor;
 use Light\App\Service\FrontMatter;
@@ -18,10 +19,9 @@ use Mezzio\Template\TemplateRendererInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Throwable;
+use Twig\Error\LoaderError;
 
 use function file_get_contents;
-use function str_contains;
 
 class GetPostResourceHandler implements RequestHandlerInterface
 {
@@ -38,17 +38,6 @@ class GetPostResourceHandler implements RequestHandlerInterface
         $slug         = (string) $request->getAttribute('slug');
         $categorySlug = (string) $request->getAttribute('categorySlug');
 
-        if (str_contains($request->getHeaderLine('Accept'), 'text/markdown')) {
-            $markdownFile = $this->blogService->resolveMarkdownFilePath($categorySlug, $slug);
-            if ($markdownFile !== null) {
-                return new TextResponse(
-                    (string) file_get_contents($markdownFile),
-                    StatusCodeInterface::STATUS_OK,
-                    ['Content-Type' => 'text/markdown; charset=utf-8'],
-                );
-            }
-        }
-
         $categories = $this->categoryRepository->getCategories();
         $article    = $this->articleRepository->getArticleResource($slug, $categorySlug);
         if ($article === null) {
@@ -60,6 +49,22 @@ class GetPostResourceHandler implements RequestHandlerInterface
         if ($article->getStatus() !== PostStatusEnum::Published) {
             return $this->blogService->notFound($categories);
         }
+
+        // Checked after the status, so that a draft or archived post gives the same answer in both formats.
+        if (MarkdownNegotiation::wantsMarkdown($request)) {
+            $markdownFile = $this->blogService->resolveMarkdownFilePath($categorySlug, $slug);
+            if ($markdownFile !== null) {
+                return new TextResponse(
+                    (string) file_get_contents($markdownFile),
+                    StatusCodeInterface::STATUS_OK,
+                    [
+                        'Content-Type' => MarkdownNegotiation::CONTENT_TYPE,
+                        'Vary'         => MarkdownNegotiation::VARY,
+                    ],
+                );
+            }
+        }
+
         $adjacent = $this->articleRepository->getAdjacentPosts($article);
 
         if ($article->isTwig()) {
@@ -74,10 +79,13 @@ class GetPostResourceHandler implements RequestHandlerInterface
                         'faq'          => [],
                     ]
                 );
-                return new HtmlResponse($html);
-            } catch (Throwable $e) {
+            } catch (LoaderError) {
+                // A Twig post without its template file does not exist for the visitor.
+                // Other render errors go to the error handler, which logs them.
                 return $this->blogService->notFound($categories);
             }
+
+            return new HtmlResponse($html, StatusCodeInterface::STATUS_OK, ['Vary' => MarkdownNegotiation::VARY]);
         }
 
         $markdownFile = $this->blogService->resolveMarkdownFilePath($categorySlug, $slug);
@@ -88,21 +96,18 @@ class GetPostResourceHandler implements RequestHandlerInterface
         $parsed = FrontMatter::parse((string) file_get_contents($markdownFile));
         $faq    = FaqExtractor::extract(ArticleBodyCleaner::clean($parsed['body']));
 
-        try {
-            $html = $this->template->render(
-                'page::markdown-article',
-                [
-                    'article'      => $article,
-                    'categories'   => $categories,
-                    'previousPost' => $adjacent['previous'],
-                    'nextPost'     => $adjacent['next'],
-                    'content'      => $faq['body'],
-                    'faq'          => $faq['faq'],
-                ]
-            );
-            return new HtmlResponse($html);
-        } catch (Throwable $e) {
-            return $this->blogService->notFound($categories);
-        }
+        $html = $this->template->render(
+            'page::markdown-article',
+            [
+                'article'      => $article,
+                'categories'   => $categories,
+                'previousPost' => $adjacent['previous'],
+                'nextPost'     => $adjacent['next'],
+                'content'      => $faq['body'],
+                'faq'          => $faq['faq'],
+            ]
+        );
+
+        return new HtmlResponse($html, StatusCodeInterface::STATUS_OK, ['Vary' => MarkdownNegotiation::VARY]);
     }
 }

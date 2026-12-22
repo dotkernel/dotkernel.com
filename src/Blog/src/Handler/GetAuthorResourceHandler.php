@@ -28,7 +28,7 @@ class GetAuthorResourceHandler implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $authorSlug = $request->getAttribute('slug');
+        $authorSlug = (string) $request->getAttribute('slug', '');
         $author     = $this->authorRepository->getAuthorResource($authorSlug);
         if (! $author) {
             return $this->blogService->authorNotFound($this->authorRepository->getAuthorsWithPublishedPosts());
@@ -41,7 +41,6 @@ class GetAuthorResourceHandler implements RequestHandlerInterface
             $this->postRepository->getArticleByAuthor($author, $params),
             $params
         );
-        $authorPost  = $this->postRepository->getArticleByAuthor($author, $params);
 
         return new HtmlResponse(
             $this->template->render('page::author-resource', [

@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
+use RuntimeException;
 
 class LlmsFullGeneratorFactoryTest extends UnitTest
 {
@@ -89,9 +90,24 @@ class LlmsFullGeneratorFactoryTest extends UnitTest
     }
 
     /**
-     * @param array<string, mixed> $config
+     * `realpath()` gives false for an output file that does not exist yet.
+     *
      * @throws Exception
      */
+    public function testInvokeNamesTheConfigKeyWhenThePathIsNotAString(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Config key "llms.outputFile" must be a non-empty string.');
+
+        $config = ['llms' => ['sourceDir' => '/tmp', 'outputFile' => false]];
+
+        (new LlmsFullGeneratorFactory())($this->createContainer($config));
+    }
+
+        /**
+         * @param array<string, mixed> $config
+         * @throws Exception
+         */
     private function createContainer(array $config): ContainerInterface
     {
         $container = $this->createStub(ContainerInterface::class);

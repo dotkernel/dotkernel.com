@@ -12,19 +12,6 @@ use Light\Blog\Enum\PostStatusEnum;
 
 class TagRepository extends AbstractRepository
 {
-    /**
-     * @return array<Tag>
-     */
-    public function getTags(): array
-    {
-        $qb = $this->getQueryBuilder()
-            ->select('tags')
-            ->from(Tag::class, 'tags')
-            ->orderBy('tags.name', 'ASC');
-
-        return $qb->getQuery()->getResult();
-    }
-
     public function getTagResource(string $slug): ?Tag
     {
         $qb = $this->getQueryBuilder()
@@ -43,14 +30,17 @@ class TagRepository extends AbstractRepository
     public function getTagPost(Tag $tag, array $params): DoctrinePaginator
     {
         $qb = $this->getQueryBuilder()
-            ->select('articles')
+            ->select('articles', 'category', 'author')
             ->from(Post::class, 'articles')
+            ->innerJoin('articles.category', 'category')
+            ->innerJoin('articles.author', 'author')
             ->innerJoin('articles.postTags', 'postTags')
             ->where('postTags.tag = :tag')
             ->andWhere('articles.status = :published')
             ->setParameter('tag', $tag)
             ->setParameter('published', PostStatusEnum::Published)
             ->orderBy('articles.postDate', $params['dir'])
+            ->addOrderBy('articles.id', $params['dir'])
             ->setFirstResult($params['offset'])
             ->setMaxResults($params['limit']);
 

@@ -22,7 +22,7 @@ abstract class AbstractEntity implements ArraySerializableInterface
     protected UuidInterface $id;
 
     #[ORM\Column(name: 'created', type: 'datetime_immutable', nullable: false)]
-    protected DateTimeImmutable $created;
+    protected ?DateTimeImmutable $created = null;
 
     #[ORM\Column(name: 'updated', type: 'datetime_immutable', nullable: true)]
     protected ?DateTimeImmutable $updated = null;
@@ -49,9 +49,12 @@ abstract class AbstractEntity implements ArraySerializableInterface
         return $this->created;
     }
 
-    public function getCreatedFormatted(string $dateFormat = 'Y-m-d H:i:s'): string
+    /**
+     * Returns null before the entity is persisted.
+     */
+    public function getCreatedFormatted(string $dateFormat = 'Y-m-d H:i:s'): ?string
     {
-        return $this->created->format($dateFormat);
+        return $this->created?->format($dateFormat);
     }
 
     public function getUpdated(): ?DateTimeImmutable

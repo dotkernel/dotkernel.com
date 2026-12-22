@@ -81,8 +81,21 @@ class ContactService
 
     public function verifyTurnstile(string $token, string $remoteIp): bool
     {
-        if ($this->turnstileSiteKey() === '') {
+        $hasSiteKey   = $this->turnstile['site_key'] !== '';
+        $hasSecretKey = $this->turnstile['secret_key'] !== '';
+        if (! $hasSiteKey && ! $hasSecretKey) {
+            // Turnstile is turned off on purpose, for example in local development.
             return true;
+        }
+
+        if (! $hasSiteKey || ! $hasSecretKey) {
+            // Only one key is set: the config is wrong. Reject the message, so that
+            // the captcha does not pass without a check, and tell the operator.
+            $this->logger->error(
+                'Turnstile is configured with only one key. Set both turnstile.site_key and turnstile.secret_key.'
+            );
+
+            return false;
         }
 
         if ($token === '') {

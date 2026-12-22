@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Factory;
 
+use Light\App\Helper\ConfigValue;
 use Light\App\Service\SitemapGenerator;
 use Light\Blog\Repository\AuthorRepository;
 use Light\Blog\Repository\CategoryRepository;
@@ -42,7 +43,7 @@ class SitemapGeneratorFactory
             $categoryRepository,
             $authorRepository,
             $pageRoutes,
-            $config['sitemap']['path'],
+            ConfigValue::requiredString($config, 'sitemap', 'path'),
             $config['application']['url'] ?? '',
         );
     }

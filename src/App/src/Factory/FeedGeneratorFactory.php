@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Light\App\Factory;
 
+use Light\App\Helper\ConfigValue;
 use Light\App\Service\FeedGenerator;
 use Light\Blog\Repository\PostRepository;
 use Psr\Container\ContainerInterface;
@@ -21,7 +22,7 @@ class FeedGeneratorFactory
 
         return new FeedGenerator(
             $postRepository,
-            $config['feed']['path'],
+            ConfigValue::requiredString($config, 'feed', 'path'),
             $config['application']['url'] ?? '',
             $config['application']['meta']['title'] ?? '',
             $config['application']['meta']['description'] ?? '',

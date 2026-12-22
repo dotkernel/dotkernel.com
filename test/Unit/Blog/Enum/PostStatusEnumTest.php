@@ -6,6 +6,7 @@ namespace LightTest\Unit\Blog\Enum;
 
 use Light\Blog\Enum\PostStatusEnum;
 use LightTest\Unit\UnitTest;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class PostStatusEnumTest extends UnitTest
 {
@@ -14,12 +15,23 @@ class PostStatusEnumTest extends UnitTest
         $this->assertSame(['draft', 'published', 'private', 'archived'], PostStatusEnum::values());
     }
 
-    public function testEachCaseIsBackedByItsLowercaseName(): void
+    #[DataProvider('caseValues')]
+    public function testEachCaseIsBackedByItsLowercaseName(PostStatusEnum $case, string $value): void
     {
-        $this->assertSame('draft', PostStatusEnum::Draft->value);
-        $this->assertSame('published', PostStatusEnum::Published->value);
-        $this->assertSame('private', PostStatusEnum::Private->value);
-        $this->assertSame('archived', PostStatusEnum::Archived->value);
+        $this->assertSame($value, $case->value);
+    }
+
+    /**
+     * @return array<string, array{PostStatusEnum, string}>
+     */
+    public static function caseValues(): array
+    {
+        return [
+            'draft'     => [PostStatusEnum::Draft, 'draft'],
+            'published' => [PostStatusEnum::Published, 'published'],
+            'private'   => [PostStatusEnum::Private, 'private'],
+            'archived'  => [PostStatusEnum::Archived, 'archived'],
+        ];
     }
 
     public function testFromResolvesAStoredValueBackToItsCase(): void
