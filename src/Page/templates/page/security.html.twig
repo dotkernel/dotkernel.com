@@ -25,6 +25,9 @@
         .dline:before { content: ""; flex: 1; height: 1px; background: var(--border); }
         .dline:after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
+        #advisories .posts-grid { grid-template-columns: 1fr; }
+        #advisories .post-card { border-left: 3px solid var(--brand-red); }
+
         .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
         .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; }
         .channel h4 { font-family: var(--mono); font-size: 14px; margin: 0 0 8px; color: var(--text); }
@@ -132,6 +135,7 @@
                     <a class="post-card"
                        href="{{ url('page::blog-resource', {categorySlug: article.category.slug, slug: article.slug}) }}">
                         <h4>{{ article.title }}</h4>
+                        <p>{{ article.excerpt|length > 200 ? article.excerpt|slice(0, 200)|trim ~ '…' : article.excerpt }}</p>
                         <span class="post-date">{{ article.postDate|date('M d, Y') }}</span>
                     </a>
                 {% else %}
